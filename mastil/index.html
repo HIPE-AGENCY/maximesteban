@@ -36,6 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.msg.a{white-space:normal}.msg.a p{margin:0 0 8px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:0 0 8px;padding-left:20px}.msg.a li{margin:2px 0}.msg.a .mh{font-weight:700}.msg.a hr{border:0;border-top:1px solid var(--line);margin:8px 0}.msg.a code{font-size:.9em;background:var(--bg);padding:0 4px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -876,15 +877,17 @@ function ctxTxt(){const c=curLesson();return`Alumno: Maxim, 28 años, guitarrist
 Lección actual: ${c.id} ${c.t}. Lecciones superadas: ${Object.keys(S.done).join(', ')||'ninguna'}.
 Récords: ${Object.entries(S.rec).map(([k,v])=>(EXBY[k]?EXBY[k].n:k)+' = '+v).join('; ')||'ninguno'}.
 Minutos esta semana: ${[...Array(7)].map((_,i)=>S.mins[addD(TODAY(),-i)]||0).reduce((a,b)=>a+b,0)}. Notación preferida: ${S.notation==='es'?'Do Re Mi':'C D E'}.`}
+const md=s=>{const L=esc(s).split('\n');let o='',ul=0,ol=0;const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');const close=()=>{if(ul){o+='</ul>';ul=0}if(ol){o+='</ol>';ol=0}};
+ for(const ln of L){let m;if(m=/^\s*[-*•]\s+(.*)/.exec(ln)){if(ol)close();if(!ul){o+='<ul>';ul=1}o+='<li>'+inl(m[1])+'</li>'}else if(m=/^\s*\d+[.)]\s+(.*)/.exec(ln)){if(ul)close();if(!ol){o+='<ol>';ol=1}o+='<li>'+inl(m[1])+'</li>'}else{close();if(m=/^#{1,4}\s+(.*)/.exec(ln))o+='<p class="mh">'+inl(m[1])+'</p>';else if(/^\s*(---|\*\*\*)\s*$/.test(ln))o+='<hr>';else if(ln.trim())o+='<p>'+inl(ln)+'</p>'}}close();return o};
 function openProfe(){const draw=()=>{sheet(`<div class="row sp"><h2 style="margin:0">Pregunta al profe</h2><button class="btn sm ghost" data-x="close">Cerrar</button></div><p class="small mut">Teoría, qué escala usar en un tema, cómo practicar algo, ideas para un solo… Conoce tu progreso en la app.</p>
- <div id="cm">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}</div>
+ <div id="cm">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')}</div>
  ${chat.length?'':`<div class="row" style="margin:8px 0;gap:6px">${['¿Qué escala uso sobre Am–F–C–G?','Explícame los modos con un ejemplo','Tengo 3 horas hoy, ¿qué hago?','Ideas para un solo de 8 compases'].map(q=>`<button class="chip" data-x="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
  <form id="cf" class="row"><input id="ci" type="text" style="flex:1" placeholder="Escribe tu pregunta" aria-label="Pregunta"><button class="btn red sm">Enviar</button></form>`,b=>{if(b.dataset.x==='close')closeL();if(b.dataset.x==='q')ask(b.dataset.q)});
  $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(v)ask(v)})};
  async function ask(q){chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Pensando…'});draw();
   const sys=`Eres el profesor particular de guitarra de Maxim dentro de su app Mástil. Responde en español de España, claro y práctico, en menos de 220 palabras. Usa ejemplos concretos con trastes y cuerdas (6ª = Mi grave). Propón un ejercicio cuando tenga sentido. No uses tablas largas.\n\n${ctxTxt()}`;
   const msgs=chat.slice(0,-1).map((m,i)=>i===0?{role:'user',content:sys+'\n\nPregunta: '+m.content}:m);
-  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para preguntar al profe.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#profeBtn').hidden=true}draw()}
+  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.innerHTML=md(text)}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para preguntar al profe.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#profeBtn').hidden=true}draw()}
  draw()}
 $('#profeBtn').addEventListener('click',openProfe);
 

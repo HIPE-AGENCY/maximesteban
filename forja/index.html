@@ -39,6 +39,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.msg.a{white-space:normal}.msg.a p{margin:0 0 8px}.msg.a p:last-child{margin:0}.msg.a ul,.msg.a ol{margin:0 0 8px;padding-left:20px}.msg.a li{margin:2px 0}.msg.a .mh{font-weight:700}.msg.a hr{border:0;border-top:1px solid var(--line);margin:8px 0}.msg.a code{font-size:.9em;background:var(--bg);padding:0 4px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -613,14 +614,16 @@ Calorías objetivo hoy ${trg.k} kcal, proteína ${trg.P} g; comido hoy ${Math.ro
 Peso media 7 días: ${tr.now?tr.now.toFixed(1):'sin datos'}; cambio semanal: ${tr.rate!=null?tr.rate.toFixed(2)+' kg':'sin datos'}.
 Niveles: ${Object.keys(FAM).map(f=>FAM[f].n+': '+FAM[f].st[stg(f)].n).join('; ')}.
 Últimos entrenos: ${S.logs.slice(-8).map(l=>l.date+' '+(l.name||l.type)+(l.feel?' ('+l.feel+')':'')).join('; ')||'ninguno'}.`}
-function openCoach(){const draw=()=>{sheet(`<div class="row sp"><h2>Coach</h2><button class="iconbtn" data-x="close">Cerrar</button></div><p class="small mut">Pregunta lo que quieras: replanificar la semana, qué cenar, si hoy entrenar o no. Conoce tus datos de la app.</p><div id="cm">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}</div>
+const md=s=>{const L=esc(s).split('\n');let o='',ul=0,ol=0;const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');const close=()=>{if(ul){o+='</ul>';ul=0}if(ol){o+='</ol>';ol=0}};
+ for(const ln of L){let m;if(m=/^\s*[-*•]\s+(.*)/.exec(ln)){if(ol)close();if(!ul){o+='<ul>';ul=1}o+='<li>'+inl(m[1])+'</li>'}else if(m=/^\s*\d+[.)]\s+(.*)/.exec(ln)){if(ul)close();if(!ol){o+='<ol>';ol=1}o+='<li>'+inl(m[1])+'</li>'}else{close();if(m=/^#{1,4}\s+(.*)/.exec(ln))o+='<p class="mh">'+inl(m[1])+'</p>';else if(/^\s*(---|\*\*\*)\s*$/.test(ln))o+='<hr>';else if(ln.trim())o+='<p>'+inl(ln)+'</p>'}}close();return o};
+function openCoach(){const draw=()=>{sheet(`<div class="row sp"><h2>Coach</h2><button class="iconbtn" data-x="close">Cerrar</button></div><p class="small mut">Pregunta lo que quieras: replanificar la semana, qué cenar, si hoy entrenar o no. Conoce tus datos de la app.</p><div id="cm">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')}</div>
  ${chat.length?'':`<div class="chips" style="margin:8px 0">${['Hoy no tengo ganas, ¿qué hago?','Esta semana viajo, adáptame el plan','No llego a las calorías, ideas fáciles','¿Voy bien de progreso?'].map(q=>`<button class="chip" data-x="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
  <form id="cf" class="row"><input id="ci" type="text" placeholder="Escribe tu pregunta" style="flex:1" aria-label="Pregunta"><button class="btn acc sm">Enviar</button></form>`,b=>{if(b.dataset.x==='close')close();if(b.dataset.x==='q')ask(b.dataset.q)});
  $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(v)ask(v)})};
  async function ask(q){chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Pensando…'});draw();const box=$('#cm');box.lastChild.scrollIntoView({block:'end'});
   const sys=`Eres el entrenador personal y nutricionista de Maxim dentro de su app. Responde en español de España, directo, cálido, en menos de 180 palabras, con pasos concretos. Basa el entreno en ejercicios con peso corporal en casa y el plan de la app. No des consejo médico; si hay dolor o lesión, recomienda ver a un profesional.\n\n${ctx()}`;
   const msgs=chat.slice(0,-1).map((m,i)=>i===0?{role:'user',content:sys+'\n\nPregunta: '+m.content}:m);
-  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para usar el coach.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#coachBtn').hidden=true}draw()}
+  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.innerHTML=md(text)}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para usar el coach.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#coachBtn').hidden=true}draw()}
  draw()}
 $('#coachBtn').addEventListener('click',openCoach);
 
