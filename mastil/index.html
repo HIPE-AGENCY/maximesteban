@@ -878,7 +878,7 @@ Récords: ${Object.entries(S.rec).map(([k,v])=>(EXBY[k]?EXBY[k].n:k)+' = '+v).jo
 Minutos esta semana: ${[...Array(7)].map((_,i)=>S.mins[addD(TODAY(),-i)]||0).reduce((a,b)=>a+b,0)}. Notación preferida: ${S.notation==='es'?'Do Re Mi':'C D E'}.`}
 function openProfe(){const draw=()=>{sheet(`<div class="row sp"><h2 style="margin:0">Pregunta al profe</h2><button class="btn sm ghost" data-x="close">Cerrar</button></div><p class="small mut">Teoría, qué escala usar en un tema, cómo practicar algo, ideas para un solo… Conoce tu progreso en la app.</p>
  <div id="cm">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}</div>
- <div class="row" style="margin:8px 0;gap:6px">${['¿Qué escala uso sobre Am–F–C–G?','Explícame los modos con un ejemplo','Tengo 3 horas hoy, ¿qué hago?','Ideas para un solo de 8 compases'].map(q=>`<button class="chip" data-x="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ ${chat.length?'':`<div class="row" style="margin:8px 0;gap:6px">${['¿Qué escala uso sobre Am–F–C–G?','Explícame los modos con un ejemplo','Tengo 3 horas hoy, ¿qué hago?','Ideas para un solo de 8 compases'].map(q=>`<button class="chip" data-x="q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
  <form id="cf" class="row"><input id="ci" type="text" style="flex:1" placeholder="Escribe tu pregunta" aria-label="Pregunta"><button class="btn red sm">Enviar</button></form>`,b=>{if(b.dataset.x==='close')closeL();if(b.dataset.x==='q')ask(b.dataset.q)});
  $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value.trim();if(v)ask(v)})};
  async function ask(q){chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Pensando…'});draw();
