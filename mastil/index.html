@@ -512,10 +512,10 @@ function nextUp(prev,pc){let m=prev+1;while(m%12!==pc)m++;return m}
 
 /* ============ audio ============ */
 let AC=null,master=null,rev=null;const bufs={};
-function ac(){if(AC)return AC;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=4;master.connect(AC.destination);
+function ac(){if(AC)return AC;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createDynamicsCompressor();master.threshold.value=-14;master.ratio.value=4;master.connect(AC.destination);
  rev=AC.createConvolver();const len=AC.sampleRate*1.6,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.16;rev.connect(rg).connect(master);return AC}
 function ksBuf(m){if(bufs[m])return bufs[m];const sr=AC.sampleRate,f=440*2**((m-69)/12),N=Math.max(2,Math.floor(sr/f-.5)),len=Math.floor(sr*(m<45?3:2.4)),b=AC.createBuffer(1,len,sr),y=b.getChannelData(0);
- let p=0;for(let i=0;i<N;i++){p=p*.45+(Math.random()*2-1)*.55;y[i]=p}const loss=m<50?.4985:.497;for(let i=N;i<len;i++)y[i]=loss*(y[i-N]+y[i-N-1]);
+ let p=0;for(let i=0;i<N;i++){p=p*.45+(Math.random()*2-1)*.55;y[i]=p}const loss=m<50?.4985:.497;y[N]=loss*y[0];for(let i=N+1;i<len;i++)y[i]=loss*(y[i-N]+y[i-N-1]);
  let mx=0;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(y[i]));const g=.6/(mx||1);for(let i=0;i<len;i++)y[i]*=g;const fade=Math.floor(sr*.08);for(let i=0;i<fade;i++)y[len-1-i]*=i/fade;
  bufs[m]={b,rate:f*(N+.5)/sr};return bufs[m]}
 function pluck(m,t,o={}){if(!ac())return;const B=ksBuf(m),s=AC.createBufferSource(),g=AC.createGain();s.buffer=B.b;s.playbackRate.setValueAtTime(B.rate,t);
