@@ -52,7 +52,7 @@ button{cursor:pointer}
 main{padding:clamp(18px,3vw,36px) max(3vw,16px) 60px;max-width:1040px;width:100%}
 @media(max-width:860px){.app{display:block}.side{position:fixed;inset:auto 0 0 0;height:auto;z-index:30;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line)}
 .side .brand,.side .hint{display:none}.side .foot{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;margin:0;padding:0}.tb{display:flex;margin:0}.tb .btn{width:auto;background:var(--card)}main{padding-top:56px}.nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
-.nav button{flex-direction:column;gap:2px;font-size:11.5px;padding:4px 2px;min-height:52px;justify-content:center;text-align:center}main{padding-bottom:110px}}
+.nav button{flex-direction:column;gap:2px;font-size:11.5px;padding:4px 2px;min-height:52px;justify-content:center;text-align:center}main{padding-bottom:150px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.grow{flex:1}
 .mut{color:var(--mut)}.small{font-size:13.5px}
@@ -76,6 +76,12 @@ label.f{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bot
 table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 .lesson p,.lesson li{max-width:70ch}
 .anim{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}.anim-lab{font-size:15px;min-height:1.5em;margin-top:6px;font-weight:600}
+.fmet{position:fixed;right:18px;bottom:18px;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0003;padding:8px;display:flex;gap:6px;align-items:center}
+.fmet.mini{padding:0;border-radius:999px}.fmbtn{border:0;background:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font-weight:700;font-size:14px;border-radius:999px}
+.fmb{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-width:40px;min-height:40px;font-weight:700}.fmb.go{background:var(--red);color:#fff;border-color:var(--red);min-width:48px}.fmb.x{border:0}
+#fmbpm{width:64px;text-align:center;min-height:40px;font-weight:700}
+.fmdot{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none;transition:background .05s}.fmdot.on,.fmdot.run{background:var(--red)}.fmdot.on.a{background:var(--teal)}
+@media(max-width:860px){.fmet{right:10px;left:auto;bottom:calc(76px + env(safe-area-inset-bottom))}.fmet:not(.mini){left:10px;justify-content:space-between}.fmb{min-width:36px}}
 .tip{background:var(--tealbg);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px}
 .chs{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .chd{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 8px 4px;text-align:center;font-weight:700;font-size:14px;width:112px}
@@ -111,7 +117,8 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}table.t 
 .sheet{background:var(--bg);border-radius:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px}
 .msg{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;font-size:15px}.msg.u{background:var(--redbg);margin-left:12%}.msg.a{background:var(--card);border:1px solid var(--line);margin-right:6%}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:70;pointer-events:none}
-@media(max-width:860px){.toast{bottom:96px}}
+@media(max-width:860px){.toast{bottom:150px}}
+@media(max-width:600px){.ex{grid-template-columns:1fr}.ex input[type=number]{flex:1}}
 .heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;max-width:520px}
 .heat i{border-radius:3px;background:var(--line)}.heat i.l1{background:color-mix(in srgb,var(--teal) 45%,transparent)}.heat i.l2{background:var(--teal)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
@@ -133,6 +140,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}table.t 
 </aside>
 <main id="view"></main>
 </div>
+<div id="fmet" class="fmet mini"></div>
 <div id="layer"></div>
 <div id="toast" class="toast" hidden></div>
 <script src="config.js"></script>
@@ -610,7 +618,7 @@ const chordCard=(n,f)=>`<button class="chd" data-strum="${f.map(x=>x==null?'x':x
 /* ============ render principal ============ */
 const V=$('#view');
 function render(){if(typeof animStop==='function')animStop();ANIMS.length=0;if(typeof tunerStop==='function'&&!(S.view==='tools'&&toolTab==='tun'))tunerStop();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(S.view==='leccion'?'ruta':S.view)?'page':'false'));
- if(TR.on&&!['tools','practicar'].includes(S.view))TR.stop();
+ if(TR.on&&!(TR.owner&&TR.owner.met)&&!['tools','practicar'].includes(S.view))TR.stop();
  ({ruta:vRuta,leccion:vLeccion,practicar:vPracticar,mastil:vMastil,tools:vTools,progreso:vProg})[S.view]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.view=b.dataset.v;store();render();scrollTo(0,0)});
 const PLAY=`<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>`;
@@ -697,6 +705,21 @@ const FRETPOS=`<svg viewBox="0 0 520 150" style="width:100%;max-width:560px;heig
 ${[0,1,2].map(i=>{const x0=i*175;const dx=[118,148,60][i];const col=['var(--teal)','var(--red)','#D9A400'][i];const lab=['Bien: justo detrás del traste','Mal: encima del traste','Regular: en medio (cuesta más)'][i];
 return`<rect x="${x0+10}" y="30" width="150" height="60" rx="6" fill="var(--wood)"/><line x1="${x0+10}" x2="${x0+160}" y1="60" y2="60" stroke="var(--str)" stroke-width="3"/><rect x="${x0+20}" y="26" width="6" height="68" fill="var(--fret)"/><rect x="${x0+140}" y="26" width="6" height="68" fill="var(--fret)"/>
 <circle cx="${x0+dx-(i===1?-1:0)}" cy="60" r="12" fill="${col}"/><text x="${x0+85}" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">${lab.split(':')[0]}</text><text x="${x0+85}" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">${lab.split(':')[1].trim()}</text>`}).join('')}</svg>`;
+
+/* ============ metrónomo flotante ============ */
+let fmOpen=false;
+const metOn=()=>!!(TR.on&&TR.owner&&TR.owner.met);
+function fmetDraw(){const e=$('#fmet');if(!e)return;const M=S.met,on=metOn();
+ if(!fmOpen){e.className='fmet mini';e.innerHTML=`<button class="fmbtn" data-fm="open" aria-label="Abrir metrónomo"><span class="fmdot ${on?'run':''}" id="fmdot"></span>${on?M.bpm+' BPM':'Metrónomo'}</button>`;return}
+ e.className='fmet';e.innerHTML=`<span class="fmdot" id="fmdot"></span><button class="fmb" data-fm="-5" aria-label="Menos 5">−5</button><button class="fmb" data-fm="-1" aria-label="Menos 1">−</button>
+ <input id="fmbpm" type="number" inputmode="numeric" value="${M.bpm}" aria-label="BPM"><button class="fmb" data-fm="1" aria-label="Más 1">+</button><button class="fmb" data-fm="5" aria-label="Más 5">+5</button>
+ <button class="fmb go" data-fm="go">${on?'■':'▶'}</button><button class="fmb x" data-fm="close" aria-label="Minimizar">×</button>`}
+function fmetShow(){fmOpen=true;fmetDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;const v=b.dataset.fm,M=S.met;
+ if(v==='open'){fmOpen=true}else if(v==='close'){fmOpen=false}else if(v==='go'){if(metOn())TR.stop();else startMet()}
+ else{M.bpm=Math.max(30,Math.min(280,M.bpm+ +v));TR.bpm=M.bpm;save();const i=$('#mtbpm');if(i)i.value=M.bpm;const o=$('#mtbig');if(o)o.textContent=M.bpm}
+ fmetDraw()});
+document.addEventListener('change',e=>{if(e.target.id!=='fmbpm')return;const v=+e.target.value;if(v>=30&&v<=280){S.met.bpm=v;TR.bpm=v;save()}});
 let ktKey=7;
 function keyTab(){const deg=[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[11,'dim']],R=['I','ii','iii','IV','V','vi','vii°'];
  return`<div class="card" style="background:var(--bg)" id="kt"><div class="row"><label class="f" style="margin:0">Tonalidad</label>${[0,7,2,9,4,5,10].map(k=>`<button class="chip" data-kt="${k}" aria-pressed="${k===ktKey}">${nn(k,k)}</button>`).join('')}</div>
@@ -774,11 +797,11 @@ function startBk(){startBacking();TR.owner.bk=true;TR.owner.onStop=()=>{bkBar=-1
 /* ============ metrónomo ============ */
 let metBar=0,metBars=0;
 function startMet(){const M=S.met;TR.bpm=M.bpm;TR.tpb=M.sub===3?3:4;TR.swing=0;metBars=0;const per=TR.tpb,div=M.sub===3?1:4/M.sub;
- TR.start({met:true,onStop(){const b=$('#mtgo');if(b)b.textContent='Empezar';document.querySelectorAll('#beats i').forEach(e=>e.className='')}},(step,t)=>{const beatStep=step%per===0,beat=Math.floor(step/per)%M.beats;
+ TR.start({met:true,onStop(){const b=$('#mtgo');if(b)b.textContent='Empezar';document.querySelectorAll('#beats i').forEach(e=>e.className='');setTimeout(fmetDraw,0)}},(step,t)=>{const beatStep=step%per===0,beat=Math.floor(step/per)%M.beats;
   if(step%div===0){click(t,beatStep?(beat===0&&M.acc?2:1):0)}
-  if(beatStep){atTime(t,()=>{document.querySelectorAll('#beats i').forEach((e,k)=>e.className=k===beat?'on'+(beat===0?' a':''):'')});
-   if(beat===0&&step>0){metBars++;if(M.tr&&metBars%M.every===0&&M.bpm<M.max){M.bpm=Math.min(M.max,M.bpm+M.inc);TR.bpm=M.bpm;atTime(t,()=>{const i=$('#mtbpm');if(i)i.value=M.bpm;const o=$('#mtbig');if(o)o.textContent=M.bpm})}}}});
- const b=$('#mtgo');if(b)b.textContent='Parar'}
+  if(beatStep){atTime(t,()=>{document.querySelectorAll('#beats i').forEach((e,k)=>e.className=k===beat?'on'+(beat===0?' a':''):'');const fd=$('#fmdot');if(fd){fd.className='fmdot on'+(beat===0?' a':'');setTimeout(()=>fd.className='fmdot',90)}});
+   if(beat===0&&step>0){metBars++;if(M.tr&&metBars%M.every===0&&M.bpm<M.max){M.bpm=Math.min(M.max,M.bpm+M.inc);TR.bpm=M.bpm;atTime(t,()=>{const i=$('#mtbpm');if(i)i.value=M.bpm;const o=$('#mtbig');if(o)o.textContent=M.bpm;fmetDraw()})}}}});
+ const b=$('#mtgo');if(b)b.textContent='Parar';fmetDraw()}
 let taps=[];
 function metHTML(){const M=S.met;return`<div style="text-align:center"><div class="big" id="mtbig">${M.bpm}</div><div class="small mut">BPM</div><div class="beats" id="beats">${Array(M.beats).fill('<i></i>').join('')}</div>
  <div class="row" style="justify-content:center"><button class="btn ghost sm" data-mtd="-5">−5</button><button class="btn ghost sm" data-mtd="-1">−1</button><input id="mtbpm" type="number" value="${M.bpm}" style="width:90px;text-align:center" aria-label="BPM"><button class="btn ghost sm" data-mtd="1">+1</button><button class="btn ghost sm" data-mtd="5">+5</button></div>
@@ -970,7 +993,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(d.int!=null){const r=57+Math.floor(Math.random()*5),i=+d.int;const t0=now();pluck(r,t0,{cut:.9});pluck(r+i,t0+.7,{cut:1.2});pluck(r,t0+1.6,{cut:1.2,v:.5});pluck(r+i,t0+1.6,{cut:1.2,v:.5});return}
  if(d.kt!=null){ktKey=+d.kt;const k=$('#kt');if(k)k.outerHTML=keyTab();return}
  if(d.bkp){const a=JSON.parse(d.bkp);Object.assign(S.bk,{key:pcOf(a.key),prog:a.prog,style:a.style,bpm:a.bpm,sc:a.sc});S.view='tools';toolTab='bk';save();render();startBk();scrollTo(0,0);return}
- if(d.met){S.met.bpm=+d.met;S.view='tools';toolTab='met';save();render();startMet();scrollTo(0,0);return}
+ if(d.met){S.met.bpm=+d.met;save();fmOpen=true;startMet();fmetDraw();const i=$('#mtbpm');if(i)i.value=S.met.bpm;const o=$('#mtbig');if(o)o.textContent=S.met.bpm;toast('Metrónomo a '+S.met.bpm+' BPM');return}
  if(d.go){S.lesson=d.go;S.view='leccion';save();render();scrollTo(0,0);return}
  if(d.nav){S.view=d.nav;save();render();scrollTo(0,0);return}
  if(d.tool){S.view='tools';toolTab='ear';ear.mode=d.tool==='ear'?'int':'notes';if(d.tool==='game6')game.str=[0];if(d.tool==='game5')game.str=[1];save();render();scrollTo(0,0);return}
@@ -1029,7 +1052,7 @@ window.APP_REMINDERS=P=>{const out=[],t=TODAY(),cur=curLesson(),st=streak();cons
   if(P.streak&&P.streak.on&&i<2&&st>0)out.push({at:at(d,P.streak.t),title:'Aún estás a tiempo',body:'Llevas una racha de '+st+' días. Con 10 minutos la mantienes.',tag:'st-'+d})}
  return out.filter(r=>r.at.getTime()>Date.now()+60000).map(r=>Object.assign(r,{at:r.at.toISOString(),url:'./'}))};
 
-render();
+render();fmetDraw();
 }
 </script>
 </body>
