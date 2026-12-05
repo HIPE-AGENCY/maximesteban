@@ -620,7 +620,7 @@ function openCoach(){const draw=()=>{sheet(`<div class="row sp"><h2>Coach</h2><b
  async function ask(q){chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Pensando…'});draw();const box=$('#cm');box.lastChild.scrollIntoView({block:'end'});
   const sys=`Eres el entrenador personal y nutricionista de Maxim dentro de su app. Responde en español de España, directo, cálido, en menos de 180 palabras, con pasos concretos. Basa el entreno en ejercicios con peso corporal en casa y el plan de la app. No des consejo médico; si hay dolor o lesión, recomienda ver a un profesional.\n\n${ctx()}`;
   const msgs=chat.slice(0,-1).map((m,i)=>i===0?{role:'user',content:sys+'\n\nPregunta: '+m.content}:m);
-  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para usar el coach.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.';if(e&&e.code==='not_granted')$('#coachBtn').hidden=true}draw()}
+  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para usar el coach.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#coachBtn').hidden=true}draw()}
  draw()}
 $('#coachBtn').addEventListener('click',openCoach);
 

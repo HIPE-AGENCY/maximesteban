@@ -884,7 +884,7 @@ function openProfe(){const draw=()=>{sheet(`<div class="row sp"><h2 style="margi
  async function ask(q){chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Pensando…'});draw();
   const sys=`Eres el profesor particular de guitarra de Maxim dentro de su app Mástil. Responde en español de España, claro y práctico, en menos de 220 palabras. Usa ejemplos concretos con trastes y cuerdas (6ª = Mi grave). Propón un ejercicio cuando tenga sentido. No uses tablas largas.\n\n${ctxTxt()}`;
   const msgs=chat.slice(0,-1).map((m,i)=>i===0?{role:'user',content:sys+'\n\nPregunta: '+m.content}:m);
-  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para preguntar al profe.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.';if(e&&e.code==='not_granted')$('#profeBtn').hidden=true}draw()}
+  try{const r=await sampleFn(msgs,{cache:false,onText:({text})=>{chat[chat.length-1].content=text;const el=$('#cm')?.lastChild;if(el)el.textContent=text}});chat[chat.length-1].content=r.text}catch(e){chat[chat.length-1].content=e&&e.code==='not_logged'?'Inicia sesión en Cuenta para preguntar al profe.':e&&e.code==='rate_limited'?'Demasiadas preguntas seguidas. Prueba en un minuto.':'Ahora mismo no puedo responder.'+(e&&e.message?' ('+e.message+')':'');if(e&&e.code==='not_granted')$('#profeBtn').hidden=true}draw()}
  draw()}
 $('#profeBtn').addEventListener('click',openProfe);
 

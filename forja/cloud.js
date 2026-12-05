@@ -26,7 +26,7 @@ async function syncReminders(force){if(!Cloud.user||!window.APP_REMINDERS)return
 
 async function ai(messages,opts={}){if(!enabled)throw{code:'not_granted'};const{data}=await sb.auth.getSession();if(!data.session){openSettings();throw{code:'not_logged'}}
  const r=await fetch(C.supabaseUrl+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token,apikey:C.supabaseKey},body:JSON.stringify({app:APP,messages})});
- if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'error'};const j=await r.json();if(opts.onText)opts.onText({text:j.text,delta:j.text});return{text:j.text,truncated:false}}
+ if(r.status===429)throw{code:'rate_limited'};if(!r.ok){const t=await r.text().catch(()=>'');throw{code:'error',message:'HTTP '+r.status+': '+t.slice(0,200)}}const j=await r.json();if(opts.onText)opts.onText({text:j.text,delta:j.text});return{text:j.text,truncated:false}}
 
 /* ---------- notificaciones ---------- */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
