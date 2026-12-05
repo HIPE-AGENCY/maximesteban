@@ -75,6 +75,7 @@ label.f{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bot
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 .lesson p,.lesson li{max-width:70ch}
+.anim{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}.anim-lab{font-size:15px;min-height:1.5em;margin-top:6px;font-weight:600}
 .tip{background:var(--tealbg);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px}
 .chs{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .chd{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 8px 4px;text-align:center;font-weight:700;font-size:14px;width:112px}
@@ -146,6 +147,24 @@ const MODS=[
  {id:5,t:'Improvisación II: tocar los cambios',d:'Modos, mezcla mayor-menor, vocabulario y ritmo en el solo.'},
  {id:6,t:'La guitarra en tu banda y en directo',d:'Voicings, segunda guitarra, sonido, construir un solo y estar cómodo en el escenario.'}
 ];
+
+/* Pasos de las animaciones de técnica: n = [[cuerda(0=6ª), traste, dedo]], p = púa D/U, b = tiempos, l = texto, ch = rasgueo, bend = semitonos, lig = ligado */
+const altP=st=>st.map((x,i)=>Object.assign({p:i%2?'U':'D'},x));
+const SPIDER=(()=>{const st=[];for(let s=0;s<6;s++)for(let k=0;k<4;k++)st.push({n:[[s,5+k,k+1]],b:.5,l:k===0?`Cuerda ${6-s}ª: dedo 1 en el traste 5, y cada dedo en su traste (5-6-7-8)`:''});
+ for(let s=5;s>=0;s--)for(let k=3;k>=0;k--)st.push({n:[[s,5+k,k+1]],b:.5,l:k===3?`Bajando: cuerda ${6-s}ª empezando por el meñique (traste 8)`:''});return altP(st)})();
+const PENT1=(()=>{const up=[[0,5,1],[0,8,4],[1,5,1],[1,7,3],[2,5,1],[2,7,3],[3,5,1],[3,7,3],[4,5,1],[4,8,4],[5,5,1],[5,8,4]];const all=[...up,...up.slice(0,-1).reverse()];return altP(all.map((n,i)=>({n:[n],b:.5,l:i===0?'Dedo 1 en el traste 5: es la raíz (La). Las notas del traste 7 van con el anular; las del 8, con el meñique':''})))})();
+const F_C=[{n:[[0,1,1],[1,3,3],[2,3,4],[3,2,2],[4,1,1],[5,1,1]],ch:1,p:'D',b:2,l:'F con cejilla: el índice (1) aplasta las 6 cuerdas en el traste 1; anular (3) y meñique (4) en el traste 3; medio (2) en el 2'},
+ {n:[[1,3,3],[2,2,2],[3,0,0],[4,1,1],[5,0,0]],ch:1,p:'D',b:2,l:'C abierto: anular (3) en la 5ª cuerda, medio (2) en la 4ª e índice (1) en la 2ª. No toques la 6ª cuerda'}];
+const BM_G=[{n:[[1,2,1],[2,4,3],[3,4,4],[4,3,2],[5,2,1]],ch:1,p:'D',b:2,l:'Bm (forma de A menor, traste 2): cejilla del índice desde la 5ª cuerda; no toques la 6ª'},
+ {n:[[0,3,2],[1,2,1],[2,0,0],[3,0,0],[4,0,0],[5,3,3]],ch:1,p:'D',b:2,l:'G abierto: medio (2) en la 6ª cuerda, índice (1) en la 5ª, anular (3) en la 1ª'}];
+const POWER=[{n:[[0,5,1],[1,7,3],[2,7,4]],ch:1,p:'D',b:1,l:'A5: índice en el traste 5 de la 6ª cuerda; anular y meñique dos trastes más arriba'},{n:[[0,5,1],[1,7,3],[2,7,4]],ch:1,p:'D',b:1,l:'Palm mute: apoya el canto de la mano derecha sobre el puente'},
+ {n:[[0,1,1],[1,3,3],[2,3,4]],ch:1,p:'D',b:1,l:'F5: la misma forma, en el traste 1'},{n:[[0,3,1],[1,5,3],[2,5,4]],ch:1,p:'D',b:1,l:'G5: la misma forma, en el traste 3'},
+ {n:[[1,5,1],[2,7,3],[3,7,4]],ch:1,p:'D',b:2,l:'D5: la forma baja a la 5ª cuerda (raíz D en el traste 5)'}];
+const BENDS=[{n:[[3,9,3]],p:'D',b:1.5,l:'Primero escucha la nota destino: traste 9 de la 3ª cuerda (Mi). El bend tiene que llegar a sonar así'},
+ {n:[[3,7,3]],p:'D',b:2,bend:2,l:'Bend: anular en el traste 7, apoyado por medio e índice detrás. Empuja la cuerda hacia arriba girando la muñeca hasta que suene 1 tono más aguda'},
+ {n:[[3,5,1]],p:'D',b:1,l:'Resuelve en el traste 5 con el índice'},
+ {n:[[2,5,1]],p:'D',b:.5,l:'Hammer-on: toca el traste 5 con púa…'},{n:[[2,7,3]],lig:1,b:.5,l:'…y golpea el traste 7 con el anular, sin púa: la nota suena por el golpe'},
+ {n:[[2,5,1]],lig:1,b:1,l:'Pull-off: suelta el anular "pellizcando" la cuerda hacia abajo y vuelve a sonar el traste 5'}];
 const LESSONS=[
 /* ---------- MÓDULO 1 ---------- */
 {id:'1.1',m:1,t:'Cómo practicar cuando no tienes tiempo',min:8,obj:'Tener un método: saber qué hacer en 10 minutos y qué hacer en un día con 3 horas.',
@@ -167,7 +186,7 @@ const LESSONS=[
 <p><b>Alternada:</b> abajo-arriba-abajo-arriba siempre, también al cambiar de cuerda. Es lo que te dará velocidad y regularidad en los solos.</p>
 <p><b>Mano izquierda:</b> un dedo por traste, yema justo detrás del traste (no encima ni en medio), dedos cerca del diapasón cuando no tocan. El pulgar, detrás del mástil y relajado.</p>
 <h3>La araña</h3><p>Trastes 5-6-7-8 con los dedos 1-2-3-4 en cada cuerda, de la 6ª a la 1ª y de vuelta. Cuando salga limpia, cambia el orden: <b>1-3-2-4</b>, <b>1-2-4-3</b>, <b>4-3-2-1</b>. Mezclar órdenes es mejor que repetir siempre el mismo.</p>`],
- ['pl','Escúchala a 90 BPM en corcheas','A2:.5 A#2:.5 B2:.5 C3:.5 D3:.5 D#3:.5 E3:.5 F3:.5 G3:.5 G#3:.5 A3:.5 A#3:.5 C4:.5 C#4:.5 D4:.5 D#4:.5',90],
+ ['hand'],['fretpos'],['anim',{t:'La araña paso a paso: dedos y púa',from:5,to:8,bpm:70,steps:SPIDER}],['pl','Escúchala a 90 BPM en corcheas','A2:.5 A#2:.5 B2:.5 C3:.5 D3:.5 D#3:.5 E3:.5 F3:.5 G3:.5 G#3:.5 A3:.5 A#3:.5 C4:.5 C#4:.5 D4:.5 D#4:.5',90],
  ['mt',60],['tip','Mira tu mano izquierda: si un dedo se levanta más de 2 cm del mástil, estás tirando energía. Velocidad = movimientos pequeños.']],
  ex:[{id:'1.2a',n:'Araña 1-2-3-4 en corcheas',u:'bpm',a:60,g:120},{id:'1.2b',n:'Araña 1-3-2-4 en corcheas',u:'bpm',a:60,g:110},{id:'1.2c',n:'Araña 1-2-3-4 en semicorcheas',u:'bpm',a:50,g:100}],
  q:[['¿Dónde se apoya la yema del dedo izquierdo?',['Encima del traste metálico','Justo detrás del traste','En medio de dos trastes'],1,'Detrás del traste suena limpio con la mínima presión.'],
@@ -182,7 +201,7 @@ const LESSONS=[
 <li><b>P3, el de mil canciones pop:</b> ↓ ↓↑ ·↑ ↓↑. En el 3 la mano baja "en el aire".</li>
 <li><b>P4 con apagado:</b> ↓ ✕↑ ↓↑ ✕↑. El ✕ es un golpe percutido: afloja la mano izquierda sobre las cuerdas o apoya la palma derecha. Suena a caja de batería.</li></ul>
 <p>En pop-rock, <b>acentúa el 2 y el 4</b>, donde suena la caja: el ritmo empieza a empujar.</p>`],
- ['pl','Patrón P3 con G','[G]D:1 [G]D:.5 [G]U:1 [G]U:.5 [G]D:.5 [G]U:.5 [C]D:1 [C]D:.5 [C]U:1 [C]U:.5 [C]D:.5 [C]U:.5',80],
+ ['strum',{t:'Patrones de rasgueo animados',chord:'G',bpm:76,pats:[['P1: ↓ ↓ ↓ ↓','D.D.D.D.'],['P2: ↓ ↓↑ ↓ ↓↑','D.DUD.DU'],['P3: ↓ ↓↑ ·↑ ↓↑','D.DU.UDU'],['P4 con apagado','D.XUDUXU']]}],['pl','Patrón P3 con G','[G]D:1 [G]D:.5 [G]U:1 [G]U:.5 [G]D:.5 [G]U:.5 [C]D:1 [C]D:.5 [C]U:1 [C]U:.5 [C]D:.5 [C]U:.5',80],
  ['ch',['G','C','D','Em']],['mt',70]],
  ex:[{id:'1.3a',n:'P3 con G–C–D–Em (un acorde por compás)',u:'bpm',a:60,g:110},{id:'1.3b',n:'P4 con apagados en 2 y 4',u:'bpm',a:60,g:100}],
  q:[['En "1 y 2 y", la mano baja en…',['las "y"','los números','donde quieras'],1,'Abajo en el tiempo, arriba en el contratiempo.'],['¿Por qué la mano no se para nunca?',['Porque cansa menos','Para que cada golpe caiga en su sitio sin pensar','Para que suene más fuerte'],1,'El péndulo constante es un metrónomo dentro del brazo.']],yt:'patrones de rasgueo guitarra apagado chuck'},
@@ -193,7 +212,7 @@ const LESSONS=[
 <p><b>Forma de A</b>: raíz en la <b>5ª cuerda</b>. En el traste 1 es Bb, en el 3 es C y en el 5 es D.</p>
 <p>Con estas dos formas (mayor y menor) tocas <b>cualquier acorde</b>. Para saber dónde ponerlas, necesitas las notas de las cuerdas 6 y 5 (lección 1.6).</p>
 <h3>Cambios de un minuto</h3><p>Pon un cronómetro de 60 s y cuenta cuántas veces cambias limpio entre dos acordes. Apunta el récord. Es el ejercicio más eficaz que existe para los cambios.</p>`],
- ['ch',['F','Fm','Bb','Bm','C','Dm']],['tip','Si una cuerda no suena, no aprietes más: mueve el índice un milímetro hacia el traste o gíralo un poco. El 90 % de los problemas son de posición, no de fuerza.']],
+ ['anim',{t:'Cambio F ↔ C con los dedos',from:0,to:4,bpm:60,steps:F_C}],['anim',{t:'Cambio Bm ↔ G',from:0,to:5,bpm:60,steps:BM_G}],['ch',['F','Fm','Bb','Bm','C','Dm']],['tip','Si una cuerda no suena, no aprietes más: mueve el índice un milímetro hacia el traste o gíralo un poco. El 90 % de los problemas son de posición, no de fuerza.']],
  ex:[{id:'1.4a',n:'Cambios de 1 minuto: F ↔ C',u:'n',lab:'cambios',a:15,g:40},{id:'1.4b',n:'Cambios de 1 minuto: Bm ↔ G',u:'n',lab:'cambios',a:15,g:40},{id:'1.4c',n:'F–Dm–Bb–C a negras',u:'bpm',a:60,g:100}],
  q:[['Una forma de E con cejilla en el traste 5 es…',['E','A','D'],1,'La 6ª cuerda en el traste 5 es A.'],['Para la cejilla, la fuerza principal sale de…',['Apretar fuerte con el pulgar','El peso del brazo tirando hacia atrás','Girar la muñeca'],1,'Así no te cansas ni te duele la mano.']],yt:'cejilla guitarra técnica sin dolor'},
 
@@ -202,7 +221,7 @@ const LESSONS=[
 <p><b>Forma:</b> índice en la raíz (6ª o 5ª cuerda), anular dos trastes más arriba en la cuerda siguiente y meñique en la de después. Apaga el resto de cuerdas con la parte baja del índice.</p>
 <p><b>Palm mute:</b> el canto de la mano derecha apoyado justo sobre el puente. Cuanto más cerca del mástil, más apagado.</p>
 <p><b>Truco de arreglo:</b> estrofa con corcheas en palm mute y estribillo con los mismos acordes abiertos. Es dinámica gratis y es lo que hace que un estribillo "explote".</p>`],
- ['ch',['A5','F5','G5','D5','E5','C5']],
+ ['anim',{t:'Power chords: la misma forma movida',from:0,to:8,bpm:80,steps:POWER}],['ch',['A5','F5','G5','D5','E5','C5']],
  ['pl','Riff en corcheas A5–F5–G5','[A5]D:.5 [A5]D:.5 [A5]D:.5 [A5]D:.5 [F5]D:.5 [F5]D:.5 [G5]D:.5 [G5]D:.5',120],['mt',90]],
  ex:[{id:'1.5a',n:'Corcheas con palm mute A5–F5–G5–D5',u:'bpm',a:80,g:160},{id:'1.5b',n:'Saltos de power chord entre cuerdas 6 y 5',u:'bpm',a:70,g:140}],
  q:[['Un power chord contiene…',['1, 3 y 5','1 y 5 (y la octava)','1, b3 y 5'],1,'Sin tercera: ni mayor ni menor.']],yt:'power chords palm mute guitarra'},
@@ -287,7 +306,7 @@ const LESSONS=[
  b:[['p',`<p>La <b>pentatónica menor</b> tiene 5 notas: <b>1 · b3 · 4 · 5 · b7</b>. En La menor: <b>A C D E G</b>.</p>
 <p><b>Posición 1:</b> índice en el traste 5 (raíz en la 6ª cuerda), dos notas por cuerda. Digitación: índice en el 5 y anular o meñique en el 7-8.</p>
 <p>Las notas rojas son la <b>raíz</b>: ahí "descansan" las frases. ¿Por qué funciona tan bien? No tiene semitonos, así que no hay notas que choquen: sobre un acorde menor o un blues todo suena bien desde el primer día.</p>`],
- ['fb',{root:'A',sc:'minPent',pos:1,lab:'int'}],['pl','Subir y bajar la posición 1','A2:.5 C3:.5 D3:.5 E3:.5 G3:.5 A3:.5 C4:.5 D4:.5 E4:.5 G4:.5 A4:.5 C5:.5 A4:.5 G4:.5 E4:.5 D4:.5 C4:.5 A3:.5 G3:.5 E3:.5 D3:.5 C3:.5 A2:2',110],
+ ['anim',{t:'Posición 1 con la digitación correcta',from:5,to:8,bpm:72,steps:PENT1}],['fb',{root:'A',sc:'minPent',pos:1,lab:'int'}],['pl','Subir y bajar la posición 1','A2:.5 C3:.5 D3:.5 E3:.5 G3:.5 A3:.5 C4:.5 D4:.5 E4:.5 G4:.5 A4:.5 C5:.5 A4:.5 G4:.5 E4:.5 D4:.5 C4:.5 A3:.5 G3:.5 E3:.5 D3:.5 C3:.5 A2:2',110],
  ['bk',{key:'A',prog:'minvamp',style:'rock8',bpm:80,sc:'minPent'}]],
  ex:[{id:'3.1a',n:'Posición 1 subir y bajar en corcheas',u:'bpm',a:60,g:140},{id:'3.1b',n:'Secuencia de 3 en pos. 1 (A C D, C D E…)',u:'bpm',a:50,g:120},{id:'3.1c',n:'Improvisa 3 minutos sobre la base usando solo 3 notas',u:'hecho'}],
  q:[['Notas de la pentatónica de A menor:',['A B C D E','A C D E G','A C# E F# G'],1,'1 b3 4 5 b7 desde A.'],['¿Dónde conviene terminar una frase al principio?',['En cualquier nota','En la raíz (roja)','En la nota más aguda'],1,'La raíz da sensación de final.']],yt:'pentatónica menor posición 1 guitarra la menor'},
@@ -309,7 +328,7 @@ const LESSONS=[
 <p><b>Vibrato:</b> pequeños bends repetidos y regulares, desde la muñeca, como girar un pomo. Es tu "voz": las notas largas siempre con vibrato.</p>
 <p><b>Slide:</b> arrastra el dedo sin soltar la presión. <b>Hammer-on / pull-off</b>: la nota suena sin púa. En el pull-off el dedo "pellizca" la cuerda hacia abajo al soltarla.</p>
 <p>Bends clásicos de la posición 1 de Am: <b>3ª cuerda traste 7</b> (D→E), <b>2ª cuerda traste 8</b> (G→A) y <b>1ª cuerda traste 8</b> (C→D).</p>`],
- ['pl','Bend de 1 tono D→E y resolución','C4:.5 D4:1.5b2 C4:.5 A3:1.5',80],['pl','Hammer-on y pull-off 5-7-5','A3:.5 B3:.5 A3:.5 G3:.5 A3:1.5',90]],
+ ['anim',{t:'Bend, hammer-on y pull-off',from:5,to:9,bpm:60,steps:BENDS}],['pl','Bend de 1 tono D→E y resolución','C4:.5 D4:1.5b2 C4:.5 A3:1.5',80],['pl','Hammer-on y pull-off 5-7-5','A3:.5 B3:.5 A3:.5 G3:.5 A3:1.5',90]],
  ex:[{id:'3.3a',n:'Bend afinado de 1 tono en la 3ª cuerda (comprueba con la nota destino)',u:'hecho'},{id:'3.3b',n:'Vibrato regular en negras',u:'bpm',a:60,g:90},{id:'3.3c',n:'Ligados 5-7-5 en todas las cuerdas',u:'bpm',a:60,g:120}],
  q:[['¿Cómo compruebas que un bend de 1 tono está afinado?',['A ojo','Tocando antes la nota 2 trastes arriba y comparando','Empujando hasta que no puedas más'],1,'Tu oído es el afinador.']],yt:'cómo hacer bends vibrato guitarra técnica'},
 
@@ -590,7 +609,7 @@ const chordCard=(n,f)=>`<button class="chd" data-strum="${f.map(x=>x==null?'x':x
 
 /* ============ render principal ============ */
 const V=$('#view');
-function render(){if(typeof tunerStop==='function'&&!(S.view==='tools'&&toolTab==='tun'))tunerStop();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(S.view==='leccion'?'ruta':S.view)?'page':'false'));
+function render(){if(typeof animStop==='function')animStop();ANIMS.length=0;if(typeof tunerStop==='function'&&!(S.view==='tools'&&toolTab==='tun'))tunerStop();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(S.view==='leccion'?'ruta':S.view)?'page':'false'));
  if(TR.on&&!['tools','practicar'].includes(S.view))TR.stop();
  ({ruta:vRuta,leccion:vLeccion,practicar:vPracticar,mastil:vMastil,tools:vTools,progreso:vProg})[S.view]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.view=b.dataset.v;store();render();scrollTo(0,0)});
@@ -615,14 +634,75 @@ function blockHTML(b){const[t,a,c,d]=b;
  if(t==='keytab')return keyTab();
  if(t==='bk')return`<button class="pill" data-bkp='${esc(JSON.stringify(a))}'><span class="pl">${PLAY}</span>Base para improvisar: ${esc(PROGS[a.prog].n)} en ${nn(pcOf(a.key),pcOf(a.key))} · ${a.bpm} BPM</button>`;
  if(t==='mt')return`<button class="pill" data-met="${a}"><span class="pl">${PLAY}</span>Metrónomo a ${a} BPM</button>`;
+ if(t==='anim')return animHTML(a);
+ if(t==='strum')return strumHTML(a);
+ if(t==='hand')return`<div class="row" style="gap:20px;align-items:center;margin:10px 0">${HAND}<p class="small" style="max-width:34ch">Numeración de la mano izquierda: <b>1</b> índice, <b>2</b> medio, <b>3</b> anular, <b>4</b> meñique, <b>P</b> pulgar (detrás del mástil). Cuando veas un número dentro de una nota, es el dedo que la pisa.</p></div>`;
+ if(t==='fretpos')return`<div style="margin:10px 0">${FRETPOS}</div>`;
  if(t==='delay')return`<div class="card" style="background:var(--bg)"><h3>Calculadora de delay</h3><div class="row"><label class="f" for="dbpm" style="margin:0">BPM</label><input id="dbpm" type="number" value="120" style="width:100px"></div><div id="dout" style="margin-top:10px"></div></div>`;
  return''}
+
+/* ============ animaciones de técnica ============ */
+const ANIMS=[];let animTimer=null,animCur=-1;
+const FGN=['','índice','medio','anular','meñique'];
+function animHTML(a){const id=ANIMS.push({a,k:0,run:false,sp:1})-1;
+ return`<div class="anim" data-aid="${id}"><div class="row sp" style="margin-bottom:4px"><b>${esc(a.t)}</b><span class="small mut">Dedos: 1 índice · 2 medio · 3 anular · 4 meñique</span></div>
+ <div class="fbw anim-svg" id="asv${id}">${animSVG(a,0)}</div><div class="anim-lab" id="alb${id}">${esc(a.steps[0].l||'Pulsa Reproducir para verlo y oírlo paso a paso.')}</div>
+ <div class="row" style="margin-top:8px"><button class="btn sm red" data-ap="${id}" id="apb${id}">Reproducir</button><button class="btn sm ghost" data-as="${id}" data-d="-1" aria-label="Paso anterior">◀</button><button class="btn sm ghost" data-as="${id}" data-d="1" aria-label="Paso siguiente">▶</button>
+ <span class="small mut">Velocidad</span>${[.5,.75,1].map(s=>`<button class="chip" data-asp="${id}" data-v="${s}" aria-pressed="${s===1}">${s*100} %</button>`).join('')}</div></div>`}
+function animSVG(a,k){const first=a.from===0?1:a.from,to=a.to,FW=66,X0=34,top=26,sp=28,W=X0+(to-first+1)*FW+86,H=top+5*sp+40;
+ const x=f=>f===0?16:X0+(f-first+.5)*FW,Y=s=>top+(5-s)*sp;const st=a.steps[k]||{n:[]};
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:0;max-width:${W*1.3}px;height:auto"><rect x="${X0}" y="${top-10}" width="${(to-first+1)*FW}" height="${5*sp+20}" rx="4" fill="var(--wood)"/>`;
+ g+=a.from===0?`<rect x="${X0-5}" y="${top-10}" width="6" height="${5*sp+20}" fill="#E9E4D8"/>`:`<line x1="${X0}" x2="${X0}" y1="${top-10}" y2="${top+5*sp+10}" stroke="var(--fret)" stroke-width="2"/>`;
+ for(let f=first;f<=to;f++){const xx=X0+(f-first+1)*FW;g+=`<line x1="${xx}" x2="${xx}" y1="${top-10}" y2="${top+5*sp+10}" stroke="var(--fret)" stroke-width="2.5"/><text x="${xx-FW/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">${f}</text>`}
+ for(let s=0;s<6;s++)g+=`<line x1="${X0-6}" x2="${X0+(to-first+1)*FW}" y1="${Y(s)}" y2="${Y(s)}" stroke="var(--str)" stroke-width="${1+(5-s)*.4}"/><text x="${X0+(to-first+1)*FW+8}" y="${Y(s)+4}" font-size="11" fill="currentColor" opacity=".5">${6-s}ª</text>`;
+ const seen=new Set();for(const s2 of a.steps)for(const[s,f,fg]of s2.n){const key=s+'-'+f+'-'+fg;if(seen.has(key))continue;seen.add(key);g+=`<circle cx="${x(f)}" cy="${Y(s)}" r="12" fill="#F4F1EA" opacity=".28"/>`}
+ const ones=st.n.filter(n=>n[2]===1&&n[1]>0);if(ones.length>=2&&ones.every(n=>n[1]===ones[0][1])){const ys=ones.map(n=>Y(n[0]));g+=`<rect x="${x(ones[0][1])-11}" y="${Math.min(...ys)-13}" width="22" height="${Math.max(...ys)-Math.min(...ys)+26}" rx="11" fill="var(--red)"/>`}
+ for(const[s,f,fg]of st.n){if(f===0){g+=`<circle cx="16" cy="${Y(s)}" r="9" fill="none" stroke="var(--red)" stroke-width="3"/>`;continue}
+  g+=`<circle cx="${x(f)}" cy="${Y(s)}" r="13" fill="var(--red)"/><text x="${x(f)}" y="${Y(s)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${fg||''}</text>`;
+  if(st.bend)g+=`<path d="M${x(f)} ${Y(s)-16} l0 -${sp-4} m-6 8 l6 -8 l6 8" stroke="var(--teal)" stroke-width="3" fill="none"/><text x="${x(f)+10}" y="${Y(s)-sp+2}" font-size="12" font-weight="700" fill="var(--teal)">${st.bend===2?'1 tono':'½ tono'}</text>`}
+ const px=W-38,py=top+2.5*sp;if(st.p)g+=`<circle cx="${px}" cy="${py}" r="24" fill="${st.p==='D'?'var(--red)':'var(--teal)'}"/><text x="${px}" y="${py+9}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">${st.p==='D'?'↓':'↑'}</text><text x="${px}" y="${py+42}" text-anchor="middle" font-size="11" fill="currentColor">${st.p==='D'?'púa abajo':'púa arriba'}</text>`;
+ else if(st.n.length&&st.lig)g+=`<text x="${px}" y="${py+5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--teal)">sin púa</text>`;
+ return g+'</svg>'}
+function animShow(id){const A=ANIMS[id],a=A.a,st=a.steps[A.k];const sv=$('#asv'+id),lb=$('#alb'+id);if(sv)sv.innerHTML=animSVG(a,A.k);
+ if(lb)lb.textContent=st.l||st.n.filter(n=>n[1]>0).map(([s,f,fg])=>`Cuerda ${6-s}ª, traste ${f}: dedo ${fg} (${FGN[fg]})`).join(' · ')}
+function animSound(a,st,dur){const t=now();if(st.ch){const f=[null,null,null,null,null,null];st.n.forEach(([s,fr])=>f[s]=fr);strum(f,t,st.p==='U'?'U':'D',{v:.5,cut:Math.max(.25,dur*1.4)})}
+ else st.n.forEach(([s,f])=>pluck(OPEN[s]+f,t,{bend:st.bend||0,cut:Math.max(.2,dur+.1),v:st.lig?.5:.7}))}
+function animStop(){if(animTimer)clearTimeout(animTimer);animTimer=null;if(animCur>=0&&ANIMS[animCur]){ANIMS[animCur].run=false;const b=$('#apb'+animCur);if(b)b.textContent='Reproducir'}animCur=-1}
+function animPlay(id){if(animCur===id){animStop();return}animStop();TR.stop();const A=ANIMS[id];A.run=true;animCur=id;const b=$('#apb'+id);if(b)b.textContent='Pausa';
+ const tick=()=>{if(!A.run)return;const a=A.a;if(a.type==='strum'){strumTick(id);return}const st=a.steps[A.k];const dur=(st.b||1)*60/a.bpm/A.sp;animShow(id);animSound(a,st,dur);A.k=(A.k+1)%a.steps.length;animTimer=setTimeout(tick,dur*1000)};tick()}
+/* rasgueo */
+const SLOT=['1','y','2','y','3','y','4','y'];
+function strumHTML(a){const id=ANIMS.push({a:Object.assign({type:'strum'},a),k:0,run:false,sp:1,pat:a.pats[0][1]})-1;
+ return`<div class="anim" data-aid="${id}"><div class="row sp" style="margin-bottom:6px"><b>${esc(a.t)}</b><span class="small mut">Acorde: ${esc(a.chord)}</span></div>
+ <div class="row" style="margin-bottom:8px">${a.pats.map(([n,p],i)=>`<button class="chip" data-spat="${id}" data-p="${p}" aria-pressed="${i===0}">${esc(n)}</button>`).join('')}</div>
+ <div id="ssv${id}">${strumSVG(a.pats[0][1],-1)}</div>
+ <div class="anim-lab">La mano sube y baja siempre (flechas claras = la mano pasa sin tocar). Abajo en los números, arriba en las "y".</div>
+ <div class="row" style="margin-top:8px"><button class="btn sm red" data-ap="${id}" id="apb${id}">Reproducir</button><span class="small mut">Velocidad</span>${[.5,.75,1].map(s=>`<button class="chip" data-asp="${id}" data-v="${s}" aria-pressed="${s===1}">${s*100} %</button>`).join('')}</div></div>`}
+function strumSVG(pat,k){const cw=62,W=cw*8,H=150;let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px;height:auto">`;
+ for(let i=0;i<8;i++){const x=i*cw+cw/2,c=pat[i],on=i===k,down=i%2===0;
+  g+=`<rect x="${i*cw+3}" y="4" width="${cw-6}" height="${H-8}" rx="12" fill="${on?'var(--redbg)':'transparent'}" stroke="${on?'var(--red)':'var(--line)'}"/>`;
+  g+=`<text x="${x}" y="28" text-anchor="middle" font-size="${down?17:14}" font-weight="700" fill="currentColor" opacity="${down?1:.6}">${SLOT[i]}</text>`;
+  if(c==='X')g+=`<text x="${x}" y="95" text-anchor="middle" font-size="40" font-weight="700" fill="var(--ink)">✕</text><text x="${x}" y="130" text-anchor="middle" font-size="11" fill="currentColor">apagado</text>`;
+  else{const hit=c==='D'||c==='U';g+=`<text x="${x}" y="100" text-anchor="middle" font-size="48" font-weight="700" fill="${hit?(down?'var(--red)':'var(--teal)'):'currentColor'}" opacity="${hit?1:.18}">${down?'↓':'↑'}</text>`;if(!hit)g+=`<text x="${x}" y="130" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">al aire</text>`}}
+ return g+'</svg>'}
+function strumTick(id){const A=ANIMS[id],a=A.a;if(!A.run)return;const k=A.k,c=A.pat[k],dur=60/a.bpm/2/A.sp;const sv=$('#ssv'+id);if(sv)sv.innerHTML=strumSVG(A.pat,k);
+ const t=now();if(k%2===0)click(t,k===0?2:0);const f=bestVoicing(a.chord).f;if(c==='D'||c==='U')strum(f,t,c,{v:.45,cut:dur*1.6});if(c==='X')strum(f,t,'D',{v:.35,cut:.035,sp:.004});
+ A.k=(k+1)%8;animTimer=setTimeout(()=>strumTick(id),dur*1000)}
+/* dibujos fijos */
+const HAND=`<svg viewBox="0 0 300 220" style="width:min(300px,100%);height:auto" role="img" aria-label="Mano izquierda con los dedos numerados"><g fill="var(--card)" stroke="currentColor" stroke-width="2.5"><rect x="80" y="120" width="140" height="90" rx="40"/>
+<rect x="88" y="40" width="30" height="100" rx="15"/><rect x="122" y="20" width="30" height="115" rx="15"/><rect x="156" y="28" width="30" height="110" rx="15"/><rect x="190" y="52" width="28" height="92" rx="14"/><rect x="30" y="120" width="70" height="30" rx="15" transform="rotate(-30 65 135)"/></g>
+<g font-weight="700" font-size="18" text-anchor="middle" fill="#fff">${[[103,62,1],[137,42,2],[171,50,3],[204,72,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="13" fill="var(--red)"/><text x="${x}" y="${y+6}">${n}</text>`).join('')}<circle cx="44" cy="112" r="13" fill="var(--mut)"/><text x="44" y="118" font-size="15">P</text></g>
+</svg>`;
+const FRETPOS=`<svg viewBox="0 0 520 150" style="width:100%;max-width:560px;height:auto" role="img" aria-label="Dónde apoyar el dedo respecto al traste">
+${[0,1,2].map(i=>{const x0=i*175;const dx=[118,148,60][i];const col=['var(--teal)','var(--red)','#D9A400'][i];const lab=['Bien: justo detrás del traste','Mal: encima del traste','Regular: en medio (cuesta más)'][i];
+return`<rect x="${x0+10}" y="30" width="150" height="60" rx="6" fill="var(--wood)"/><line x1="${x0+10}" x2="${x0+160}" y1="60" y2="60" stroke="var(--str)" stroke-width="3"/><rect x="${x0+20}" y="26" width="6" height="68" fill="var(--fret)"/><rect x="${x0+140}" y="26" width="6" height="68" fill="var(--fret)"/>
+<circle cx="${x0+dx-(i===1?-1:0)}" cy="60" r="12" fill="${col}"/><text x="${x0+85}" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">${lab.split(':')[0]}</text><text x="${x0+85}" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">${lab.split(':')[1].trim()}</text>`}).join('')}</svg>`;
 let ktKey=7;
 function keyTab(){const deg=[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[11,'dim']],R=['I','ii','iii','IV','V','vi','vii°'];
  return`<div class="card" style="background:var(--bg)" id="kt"><div class="row"><label class="f" style="margin:0">Tonalidad</label>${[0,7,2,9,4,5,10].map(k=>`<button class="chip" data-kt="${k}" aria-pressed="${k===ktKey}">${nn(k,k)}</button>`).join('')}</div>
  <div class="chs">${deg.map(([s,t],i)=>{const n=chordName((ktKey+s)%12,t,ktKey);const v=bestVoicing(FL[(ktKey+s)%12]+t);return`<div style="text-align:center"><div class="small mut" style="font-weight:700">${R[i]}</div>${chordCard(n,v.f)}</div>`}).join('')}</div></div>`}
 
-function vLeccion(){const l=LBY[S.lesson]||LESSONS[0],i=LESSONS.indexOf(l),pv=LESSONS[i-1],nx=LESSONS[i+1];const qz=S.quiz[l.id]||{};
+function vLeccion(){animStop();const l=LBY[S.lesson]||LESSONS[0],i=LESSONS.indexOf(l),pv=LESSONS[i-1],nx=LESSONS[i+1];const qz=S.quiz[l.id]||{};
  V.innerHTML=`<div class="row sp" style="margin-bottom:10px"><button class="btn sm ghost" data-nav="ruta">← Ruta</button><span class="small mut">Lección ${l.id} · módulo ${l.m}: ${esc(MODS[l.m-1].t)}</span></div>
  <article class="card lesson"><h1 style="font-size:clamp(28px,4vw,40px)">${esc(l.t)}</h1><p class="mut" style="margin-top:0"><b>Objetivo:</b> ${esc(l.obj)}</p>
  ${l.b.map(blockHTML).join('')}
@@ -883,6 +963,10 @@ document.addEventListener('click',e=>{const t=e.target;
  const b=t.closest('button,[data-strum]');if(!b)return;const d=b.dataset;
  if(d.strum){strum(d.strum.split(',').map(x=>x==='x'?null:+x),now(),'D',{v:.5});return}
  if(d.seq){playSeq(d.seq,+d.bpm);return}
+ if(d.ap!=null){animPlay(+d.ap);return}
+ if(d.as!=null){const A=ANIMS[+d.as];if(animCur===+d.as)animStop();A.k=(A.k+ +d.d+A.a.steps.length)%A.a.steps.length;animShow(+d.as);const st=A.a.steps[A.k];animSound(A.a,st,(st.b||1)*60/A.a.bpm);return}
+ if(d.asp!=null){const A=ANIMS[+d.asp];A.sp=+d.v;b.parentElement.querySelectorAll('[data-asp]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(d.spat!=null){const A=ANIMS[+d.spat];A.pat=d.p;A.k=0;b.parentElement.querySelectorAll('[data-spat]').forEach(x=>x.setAttribute('aria-pressed',x===b));const sv=$('#ssv'+d.spat);if(sv)sv.innerHTML=strumSVG(A.pat,-1);return}
  if(d.int!=null){const r=57+Math.floor(Math.random()*5),i=+d.int;const t0=now();pluck(r,t0,{cut:.9});pluck(r+i,t0+.7,{cut:1.2});pluck(r,t0+1.6,{cut:1.2,v:.5});pluck(r+i,t0+1.6,{cut:1.2,v:.5});return}
  if(d.kt!=null){ktKey=+d.kt;const k=$('#kt');if(k)k.outerHTML=keyTab();return}
  if(d.bkp){const a=JSON.parse(d.bkp);Object.assign(S.bk,{key:pcOf(a.key),prog:a.prog,style:a.style,bpm:a.bpm,sc:a.sc});S.view='tools';toolTab='bk';save();render();startBk();scrollTo(0,0);return}
