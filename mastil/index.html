@@ -590,7 +590,7 @@ const chordCard=(n,f)=>`<button class="chd" data-strum="${f.map(x=>x==null?'x':x
 
 /* ============ render principal ============ */
 const V=$('#view');
-function render(){document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(S.view==='leccion'?'ruta':S.view)?'page':'false'));
+function render(){if(typeof tunerStop==='function'&&!(S.view==='tools'&&toolTab==='tun'))tunerStop();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(S.view==='leccion'?'ruta':S.view)?'page':'false'));
  if(TR.on&&!['tools','practicar'].includes(S.view))TR.stop();
  ({ruta:vRuta,leccion:vLeccion,practicar:vPracticar,mastil:vMastil,tools:vTools,progreso:vProg})[S.view]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.view=b.dataset.v;store();render();scrollTo(0,0)});
@@ -715,13 +715,14 @@ function bindMet(){const M=S.met,host=$('#mthost');if(!host)return;const re=()=>
 
 /* ============ vistas ============ */
 let toolTab='met';
-function vTools(){const tabs=[['met','Metrónomo'],['bk','Bases para improvisar'],['ear','Oído y mástil'],['ch','Acordes']];
+function vTools(){const tabs=[['tun','Afinador'],['met','Metrónomo'],['bk','Bases para improvisar'],['ear','Oído y mástil'],['ch','Acordes']];
  V.innerHTML=`<h1>Herramientas</h1><div class="seg">${tabs.map(([k,l])=>`<button data-tt="${k}" aria-pressed="${toolTab===k}">${l}</button>`).join('')}</div><div id="tbody"></div>`;
  const T=$('#tbody');
  if(toolTab==='met'){T.innerHTML=`<section class="card" id="mthost">${metHTML()}</section><section class="card"><h3>Cómo usarlo</h3><p style="margin:0">Encuentra la velocidad a la que te sale limpio 3 veces seguidas, apúntala como récord en el ejercicio y sube de 4 en 4. El entrenador de velocidad lo hace solo: por ejemplo, +4 BPM cada 4 compases desde 70 hasta 110.</p></section>`;bindMet()}
  if(toolTab==='bk'){T.innerHTML=`<section class="card" id="bkhost">${bkHTML()}</section>`;bindBk();updBk()}
  if(toolTab==='ear')earView(T);
- if(toolTab==='ch')chordView(T)}
+ if(toolTab==='ch')chordView(T);
+ if(toolTab==='tun')tunerView(T)}
 let chR=0,chT='';
 function chordView(T){T.innerHTML=`<section class="card"><div class="row"><div><label class="f" for="chr">Raíz</label><select id="chr">${SH.map((x,i)=>`<option value="${i}" ${i===chR?'selected':''}>${nnB(i,i)}</option>`).join('')}</select></div><div><label class="f" for="cht">Tipo</label><select id="cht">${Object.keys(CT).map(k=>`<option value="${esc(k)}" ${k===chT?'selected':''}>${esc((nn(chR,chR)+k))} · ${CTN[k]}</option>`).join('')}</select></div></div>
  <p class="mut" style="margin:10px 0 0">Notas: <b>${CT[chT].map(x=>nn((chR+x)%12,chR)).join(' · ')}</b> (${CT[chT].map(x=>INT[x%12]==='2'?'9':INT[x%12]).join(' - ')})</p>
@@ -752,6 +753,51 @@ function earView(T){const sub=[['int','Intervalos'],['ch','Tipo de acorde'],['no
   <div class="fbw" id="gfb">${fbSVG({root:0,plain:1,notes:game.target?[[game.target.s,game.target.f]]:[],lab:'none',F:12})}</div>
   <div class="keys">${[0,1,2,3,4,5,6,7,8,9,10,11].map(p=>`<button data-gp="${p}">${nn(p)}</button>`).join('')}</div></section>`}}
 function newTarget(){const s=game.str[Math.floor(Math.random()*game.str.length)],f=Math.floor(Math.random()*13);game.target={s,f,pc:(OPEN[s]+f)%12};const g=$('#gfb');if(g)g.innerHTML=fbSVG({root:0,plain:1,notes:[[s,f]],lab:'none',F:12})}
+
+/* ============ afinador ============ */
+const TSTR=[['E2',40],['A2',45],['D3',50],['G3',55],['B3',59],['E4',64]];
+let TU={stream:null,an:null,buf:null,raf:0,last:0,hist:[],a4:440,target:-1,on:false};
+function yin(buf,sr){let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);if(rms<0.008)return -1;
+ const W=Math.floor(buf.length/2),tMin=Math.floor(sr/1100),tMax=Math.min(W-1,Math.ceil(sr/60));const d=new Float32Array(tMax+2);
+ for(let t=1;t<=tMax+1;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}d[t]=s}
+ let run=0;d[0]=1;for(let t=1;t<=tMax+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
+ let tau=-1;for(let t=tMin;t<=tMax;t++){if(d[t]<0.15){while(t+1<=tMax&&d[t+1]<d[t])t++;tau=t;break}}
+ if(tau<0)return -1;const a=d[tau-1],b=d[tau],c=d[tau+1];const den=2*(2*b-a-c);const better=den?tau+(c-a)/den:tau;return sr/better}
+async function tunerStart(){const msg=$('#tumsg');try{ac();if(AC.state==='suspended')await AC.resume();
+ TU.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ const src=AC.createMediaStreamSource(TU.stream);TU.an=AC.createAnalyser();TU.an.fftSize=4096;src.connect(TU.an);TU.buf=new Float32Array(TU.an.fftSize);TU.on=true;TU.hist=[];
+ const b=$('#tugo');if(b)b.textContent='Parar afinador';if(msg)msg.textContent='Toca una cuerda al aire y déjala sonar.';tunerLoop()}
+ catch(e){if(msg)msg.textContent=e&&e.name==='NotAllowedError'?'No hay permiso para usar el micrófono. Actívalo en Ajustes → Safari (o esta app) → Micrófono, o usa los tonos de referencia.':'Este navegador no deja usar el micrófono aquí. Usa los tonos de referencia de abajo.'}}
+function tunerStop(){TU.on=false;cancelAnimationFrame(TU.raf);if(TU.stream){TU.stream.getTracks().forEach(t=>t.stop());TU.stream=null}const b=$('#tugo');if(b)b.textContent='Activar micrófono'}
+function tunerLoop(){if(!TU.on)return;TU.raf=requestAnimationFrame(tunerLoop);const t=performance.now();if(t-TU.last<60)return;TU.last=t;
+ TU.an.getFloatTimeDomainData(TU.buf);const f=yin(TU.buf,AC.sampleRate);
+ if(f<0||f>1100){TU.miss=(TU.miss||0)+1;if(TU.miss>12){TU.hist=[];tunerShow(-1)}return}TU.miss=0;
+ TU.hist.push(f);if(TU.hist.length>5)TU.hist.shift();const s=[...TU.hist].sort((a,b)=>a-b);tunerShow(s[Math.floor(s.length/2)])}
+function tunerShow(f){const nE=$('#tunote'),cE=$('#tucents'),hz=$('#tuhz'),nd=$('#tuneedle'),st=$('#tustate');if(!nE)return;
+ if(f<0){nE.textContent='—';cE.textContent='';hz.textContent='';st.textContent='';nd.setAttribute('transform','rotate(0 160 150)');nd.setAttribute('stroke','var(--mut)');return}
+ const n=12*Math.log2(f/TU.a4)+69;let ref=TU.target>=0?TSTR[TU.target][1]:Math.round(n);const cents=Math.max(-50,Math.min(50,(n-ref)*100));
+ nE.textContent=nn(((ref%12)+12)%12)+(Math.floor(ref/12)-1);hz.textContent=f.toFixed(1)+' Hz';cE.textContent=(cents>0?'+':'')+Math.round(cents)+' cents';
+ const ok=Math.abs(cents)<=5;st.textContent=ok?'Afinada':cents<0?'Baja: tensa la cuerda':'Alta: destensa la cuerda';st.style.color=ok?'var(--teal)':'var(--red)';
+ nd.setAttribute('transform',`rotate(${cents*1.2} 160 150)`);nd.setAttribute('stroke',ok?'var(--teal)':'var(--red)')}
+function tunerView(T){T.innerHTML=`<section class="card" style="text-align:center">
+ <svg viewBox="0 0 320 170" style="width:min(420px,100%);height:auto" aria-hidden="true">
+  <path d="M40 150 A120 120 0 0 1 280 150" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+  <path d="M148 31 A120 120 0 0 1 172 31" fill="none" stroke="var(--teal)" stroke-width="14"/>
+  ${[-50,-25,0,25,50].map(c=>{const a=(c*1.2-90)*Math.PI/180;return`<text x="${160+142*Math.cos(a)}" y="${150+142*Math.sin(a)+4}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">${c>0?'+':''}${c}</text>`}).join('')}
+  <line id="tuneedle" x1="160" y1="150" x2="160" y2="40" stroke="var(--mut)" stroke-width="5" stroke-linecap="round" style="transition:transform .12s"/>
+  <circle cx="160" cy="150" r="9" fill="currentColor"/></svg>
+ <div class="big" id="tunote" style="margin-top:4px">—</div>
+ <div class="row" style="justify-content:center;gap:16px"><span id="tucents" class="mut"></span><span id="tuhz" class="mut small"></span></div>
+ <div id="tustate" style="font-weight:700;min-height:1.5em;margin:6px 0 12px"></div>
+ <button class="btn red" id="tugo">${TU.on?'Parar afinador':'Activar micrófono'}</button>
+ <p class="small mut" id="tumsg" style="margin:10px 0 0">Afinación estándar: E A D G B E (Mi La Re Sol Si Mi). Funciona mejor con la guitarra cerca del micrófono y sin ruido de fondo.</p></section>
+ <section class="card"><h3>Cuerda a afinar</h3><p class="small mut" style="margin-top:0">"Automático" detecta la nota más cercana. Si eliges una cuerda, la aguja se compara con esa nota. Pulsa <b>Escuchar</b> para oír el tono de referencia.</p>
+ <div class="row"><button class="chip" data-tut="-1" aria-pressed="${TU.target<0}">Automático</button>${TSTR.map(([n],i)=>`<button class="chip" data-tut="${i}" aria-pressed="${TU.target===i}">${6-i}ª · ${nn(pcOf(n))}</button>`).join('')}</div>
+ <div class="row" style="margin-top:10px">${TSTR.map(([n,m],i)=>`<button class="btn sm ghost" data-turef="${m}">Escuchar ${6-i}ª (${nn(pcOf(n))})</button>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><label class="f" for="tua4" style="margin:0">La4 de referencia</label><input id="tua4" type="number" value="${TU.a4}" min="425" max="455" style="width:90px"> <span class="small mut">Hz (normal: 440)</span></div></section>`;
+ $('#tugo').onclick=()=>{if(TU.on)tunerStop();else tunerStart()};
+ $('#tua4').onchange=e=>{const v=+e.target.value;if(v>=425&&v<=455)TU.a4=v};
+ T.onclick=e=>{const b=e.target.closest('[data-tut],[data-turef]');if(!b)return;if(b.dataset.tut!=null){TU.target=+b.dataset.tut;T.querySelectorAll('[data-tut]').forEach(x=>x.setAttribute('aria-pressed',x===b))}else{const m=+b.dataset.turef;pluck(m+12*Math.log2(TU.a4/440),now(),{cut:2.2,v:.8})}}}
 
 let practice=null;
 function vPracticar(){if(practice&&practice.blocks){return playerView()}
@@ -848,7 +894,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(d.exd){S.exDone[d.exd]=S.exDone[d.exd]?0:TODAY();S.exLast[d.exd]=TODAY();save();render();return}
  if(d.rsave){const inp=document.querySelector(`[data-rin="${d.rsave}"]`);const v=+inp.value;if(v>0&&v<400){const old=S.rec[d.rsave]||0;S.rec[d.rsave]=Math.max(old,v);S.exLast[d.rsave]=TODAY();save();toast(v>old?'Nuevo récord: '+v:'Guardado (tu récord sigue en '+old+')');if(S.view==='leccion')vLeccion();else{inp.value='';inp.placeholder=S.rec[d.rsave]}}return}
  if(d.qz){const[l,q,o]=d.qz.split('|');S.quiz[l]=S.quiz[l]||{};S.quiz[l][q]=+o;save();vLeccion();return}
- if(d.tt){toolTab=d.tt;TR.stop();vTools();return}
+ if(d.tt){toolTab=d.tt;TR.stop();if(d.tt!=='tun')tunerStop();vTools();return}
  if(d.em){ear.mode=d.em;ear.cur=null;ear.ans=null;game.on=false;clearInterval(game.id);vTools();return}
  if(d.el){ear.lvl=+d.el;ear.cur=null;ear.ans=null;vTools();return}
  if(d.ea==='new'){const pool=LV[ear.lvl];ear.cur=pool[Math.floor(Math.random()*pool.length)];ear.root=52+Math.floor(Math.random()*10);ear.ans=null;vTools();playInt();return}
