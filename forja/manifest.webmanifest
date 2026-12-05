@@ -1,0 +1,31 @@
+{
+ "name": "Forja",
+ "short_name": "Forja",
+ "description": "Entreno en casa, comida y hábitos para ganar músculo.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/forja/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F4F2ED",
+ "theme_color": "#E2581F",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
