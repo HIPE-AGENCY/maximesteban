@@ -75,6 +75,7 @@ label.f{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bot
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 table.t{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 .lesson p,.lesson li{max-width:70ch}
+.subrow{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.subviz{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}.subviz .beat{display:flex;gap:4px;padding:4px 6px;border-radius:8px;background:var(--card);border:1px solid var(--line)}.subviz i{width:12px;height:12px;border-radius:50%;background:var(--line)}.subviz i.p{box-shadow:0 0 0 2px var(--mut) inset}.subviz i.on{background:var(--red)}
 .anim{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}.anim-lab{font-size:15px;min-height:1.5em;margin-top:6px;font-weight:600}
 .fmet{position:fixed;right:18px;bottom:18px;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0003;padding:8px;display:flex;gap:6px;align-items:center}
 .fmet.mini{padding:0;border-radius:999px}.fmbtn{border:0;background:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font-weight:700;font-size:14px;border-radius:999px}
@@ -195,7 +196,7 @@ const LESSONS=[
 <p><b>Mano izquierda:</b> un dedo por traste, yema justo detrás del traste (no encima ni en medio), dedos cerca del diapasón cuando no tocan. El pulgar, detrás del mástil y relajado.</p>
 <h3>La araña</h3><p>Trastes 5-6-7-8 con los dedos 1-2-3-4 en cada cuerda, de la 6ª a la 1ª y de vuelta. Cuando salga limpia, cambia el orden: <b>1-3-2-4</b>, <b>1-2-4-3</b>, <b>4-3-2-1</b>. Mezclar órdenes es mejor que repetir siempre el mismo.</p>`],
  ['hand'],['fretpos'],['anim',{t:'La araña paso a paso: dedos y púa',from:5,to:8,bpm:70,steps:SPIDER}],['pl','Escúchala a 90 BPM en corcheas','A2:.5 A#2:.5 B2:.5 C3:.5 D3:.5 D#3:.5 E3:.5 F3:.5 G3:.5 G#3:.5 A3:.5 A#3:.5 C4:.5 C#4:.5 D4:.5 D#4:.5',90],
- ['mt',60],['tip','Mira tu mano izquierda: si un dedo se levanta más de 2 cm del mástil, estás tirando energía. Velocidad = movimientos pequeños.']],
+ ['p',`<h3>Corcheas y semicorcheas en 10 segundos</h3><p>El metrónomo marca el pulso. <b>Corcheas</b> = 2 notas por cada clic (cuenta "1 y 2 y"). <b>Semicorcheas</b> = 4 notas por clic ("1 e y a"). Mismo metrónomo, el doble de notas: por eso las semicorcheas se empiezan a menos BPM. Escúchalo:</p>`],['sub',{bpm:60}],['mt',60],['tip','Mira tu mano izquierda: si un dedo se levanta más de 2 cm del mástil, estás tirando energía. Velocidad = movimientos pequeños.']],
  ex:[{id:'1.2a',n:'Araña 1-2-3-4 en corcheas',u:'bpm',a:60,g:120},{id:'1.2b',n:'Araña 1-3-2-4 en corcheas',u:'bpm',a:60,g:110},{id:'1.2c',n:'Araña 1-2-3-4 en semicorcheas',u:'bpm',a:50,g:100}],
  q:[['¿Dónde se apoya la yema del dedo izquierdo?',['Encima del traste metálico','Justo detrás del traste','En medio de dos trastes'],1,'Detrás del traste suena limpio con la mínima presión.'],
     ['En púa alternada, al cambiar de cuerda…',['Repites la dirección anterior','Sigues alternando abajo-arriba','Siempre bajas'],1,'La alternancia no se rompe nunca: así el ritmo es regular.']],yt:'ejercicio araña guitarra púa alternada'},
@@ -210,7 +211,7 @@ const LESSONS=[
 <li><b>P4 con apagado:</b> ↓ ✕↑ ↓↑ ✕↑. El ✕ es un golpe percutido: afloja la mano izquierda sobre las cuerdas o apoya la palma derecha. Suena a caja de batería.</li></ul>
 <p>En pop-rock, <b>acentúa el 2 y el 4</b>, donde suena la caja: el ritmo empieza a empujar.</p>`],
  ['strum',{t:'Patrones de rasgueo animados',chord:'G',bpm:76,pats:[['P1: ↓ ↓ ↓ ↓','D.D.D.D.'],['P2: ↓ ↓↑ ↓ ↓↑','D.DUD.DU'],['P3: ↓ ↓↑ ·↑ ↓↑','D.DU.UDU'],['P4 con apagado','D.XUDUXU']]}],['pl','Patrón P3 con G','[G]D:1 [G]D:.5 [G]U:1 [G]U:.5 [G]D:.5 [G]U:.5 [C]D:1 [C]D:.5 [C]U:1 [C]U:.5 [C]D:.5 [C]U:.5',80],
- ['ch',['G','C','D','Em']],['mt',70]],
+ ['ch',['G','C','D','Em']],['sub',{bpm:70,t:'Repaso: el pulso y sus subdivisiones'}],['mt',70]],
  ex:[{id:'1.3a',n:'P3 con G–C–D–Em (un acorde por compás)',u:'bpm',a:60,g:110},{id:'1.3b',n:'P4 con apagados en 2 y 4',u:'bpm',a:60,g:100}],
  q:[['En "1 y 2 y", la mano baja en…',['las "y"','los números','donde quieras'],1,'Abajo en el tiempo, arriba en el contratiempo.'],['¿Por qué la mano no se para nunca?',['Porque cansa menos','Para que cada golpe caiga en su sitio sin pensar','Para que suene más fuerte'],1,'El péndulo constante es un metrónomo dentro del brazo.']],yt:'patrones de rasgueo guitarra apagado chuck'},
 
@@ -439,7 +440,7 @@ const LESSONS=[
  b:[['p',`<ul><li><b>Escalera de subdivisiones:</b> negras → corcheas → tresillos → semicorcheas. Subir de una a otra construye tensión sin tocar más alto.</li>
 <li><b>Empieza en el "y":</b> arrancar frases en el contratiempo suena mucho menos cuadrado.</li>
 <li><b>Desplazamiento:</b> repite la misma frase empezando un tiempo después.</li>
-<li><b>Notas largas al final</b> con vibrato: dejan que la frase respire.</li></ul>`],['mt',70]],
+<li><b>Notas largas al final</b> con vibrato: dejan que la frase respire.</li></ul>`],['sub',{bpm:70,t:'La escalera de subdivisiones'}],['mt',70]],
  ex:[{id:'5.4a',n:'Pentatónica en negras, corcheas, tresillos y semicorcheas sin parar (4 compases cada una)',u:'bpm',a:60,g:100},{id:'5.4b',n:'Una frase que empiece en el "y" del 1',u:'hecho'}],
  q:[['Para subir la intensidad de un solo sin tocar más fuerte…',['Aumentar la subdivisión','Bajar el volumen','Tocar solo la raíz'],0,'Más notas por tiempo = más energía.']],yt:'ritmo en solos de guitarra subdivisiones'},
 
@@ -644,6 +645,7 @@ function blockHTML(b){const[t,a,c,d]=b;
  if(t==='mt')return`<button class="pill" data-met="${a}"><span class="pl">${PLAY}</span>Metrónomo a ${a} BPM</button>`;
  if(t==='anim')return animHTML(a);
  if(t==='strum')return strumHTML(a);
+ if(t==='sub')return subHTML(a||{});
  if(t==='hand')return`<div class="row" style="gap:20px;align-items:center;margin:10px 0">${HAND}<p class="small" style="max-width:34ch">Numeración de la mano izquierda: <b>1</b> índice, <b>2</b> medio, <b>3</b> anular, <b>4</b> meñique, <b>P</b> pulgar (detrás del mástil). Cuando veas un número dentro de una nota, es el dedo que la pisa.</p></div>`;
  if(t==='fretpos')return`<div style="margin:10px 0">${FRETPOS}</div>`;
  if(t==='delay')return`<div class="card" style="background:var(--bg)"><h3>Calculadora de delay</h3><div class="row"><label class="f" for="dbpm" style="margin:0">BPM</label><input id="dbpm" type="number" value="120" style="width:100px"></div><div id="dout" style="margin-top:10px"></div></div>`;
@@ -696,6 +698,17 @@ function strumSVG(pat,k){const cw=62,W=cw*8,H=150;let g=`<svg viewBox="0 0 ${W} 
 function strumTick(id){const A=ANIMS[id],a=A.a;if(!A.run)return;const k=A.k,c=A.pat[k],dur=60/a.bpm/2/A.sp;const sv=$('#ssv'+id);if(sv)sv.innerHTML=strumSVG(A.pat,k);
  const t=now();if(k%2===0)click(t,k===0?2:0);const f=bestVoicing(a.chord).f;if(c==='D'||c==='U')strum(f,t,c,{v:.45,cut:dur*1.6});if(c==='X')strum(f,t,'D',{v:.35,cut:.035,sp:.004});
  A.k=(k+1)%8;animTimer=setTimeout(()=>strumTick(id),dur*1000)}
+
+/* subdivisiones */
+const SUBS=[[1,'Negras','1 nota por cada clic del metrónomo','1'],[2,'Corcheas','2 notas por clic: "1 y 2 y 3 y 4 y"','1 y'],[3,'Tresillos','3 notas por clic: "1 y a 2 y a…"','1 y a'],[4,'Semicorcheas','4 notas por clic: "1 e y a 2 e y a…"','1 e y a']];
+function subHTML(a){const id=ANIMS.push({a:Object.assign({type:'sub'},a),k:0,run:false,sp:1,n:2})-1;
+ return`<div class="anim" data-aid="${id}"><b>${esc(a.t||'Qué son negras, corcheas y semicorcheas')}</b>
+ <p class="small" style="margin:4px 0 10px">El metrónomo marca el <b>pulso</b> (los clics). La subdivisión es cuántas notas tocas en cada clic. Pulsa cada una para oírla y verla: el clic es el pulso y la guitarra toca las notas. Vuelve a pulsar para pararlo.</p>
+ ${SUBS.map(([n,name,desc])=>`<div class="subrow"><button class="btn sm ghost" data-sub="${id}" data-n="${n}" style="min-width:132px">▶ ${name}</button><div class="grow"><div class="small mut">${desc}</div><div class="subviz" id="sv${id}-${n}">${subViz(n,-1)}</div></div></div>`).join('')}
+ <div class="row" style="margin-top:6px"><span class="small mut">Pulso:</span><button class="chip" data-subbpm="${id}" data-v="60" aria-pressed="true">60 BPM</button><button class="chip" data-subbpm="${id}" data-v="90" aria-pressed="false">90 BPM</button></div></div>`}
+function subViz(n,k){let g='';for(let b=0;b<4;b++){g+='<span class="beat">';for(let i=0;i<n;i++){const idx=b*n+i;g+=`<i class="${idx===k?'on':''} ${i===0?'p':''}"></i>`}g+='</span>'}return g}
+function subTick(id){const A=ANIMS[id];if(!A.run)return;const n=A.n,bpm=A.a.bpm||60,dur=60/bpm/n,k=A.k;const v=document.getElementById(`sv${id}-${n}`);if(v)v.innerHTML=subViz(n,k%(4*n));
+ const t=now();if(k%n===0)click(t,(k%(4*n))===0?2:1);pluck(57,t,{cut:Math.min(.5,dur*.9),v:.55});A.k=k+1;if(A.k>=8*n){A.k=0}animTimer=setTimeout(()=>subTick(id),dur*1000)}
 /* dibujos fijos */
 const HAND=`<svg viewBox="0 0 300 220" style="width:min(300px,100%);height:auto" role="img" aria-label="Mano izquierda con los dedos numerados"><g fill="var(--card)" stroke="currentColor" stroke-width="2.5"><rect x="80" y="120" width="140" height="90" rx="40"/>
 <rect x="88" y="40" width="30" height="100" rx="15"/><rect x="122" y="20" width="30" height="115" rx="15"/><rect x="156" y="28" width="30" height="110" rx="15"/><rect x="190" y="52" width="28" height="92" rx="14"/><rect x="30" y="120" width="70" height="30" rx="15" transform="rotate(-30 65 135)"/></g>
@@ -989,6 +1002,8 @@ document.addEventListener('click',e=>{const t=e.target;
  if(d.ap!=null){animPlay(+d.ap);return}
  if(d.as!=null){const A=ANIMS[+d.as];if(animCur===+d.as)animStop();A.k=(A.k+ +d.d+A.a.steps.length)%A.a.steps.length;animShow(+d.as);const st=A.a.steps[A.k];animSound(A.a,st,(st.b||1)*60/A.a.bpm);return}
  if(d.asp!=null){const A=ANIMS[+d.asp];A.sp=+d.v;b.parentElement.querySelectorAll('[data-asp]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(d.sub!=null){const id=+d.sub,A=ANIMS[id],n=+d.n;const same=animCur===id&&A.n===n;animStop();document.querySelectorAll(`[data-sub="${id}"]`).forEach(x=>{const on=+x.dataset.n===n&&!same;x.classList.toggle('red',on);x.classList.toggle('ghost',!on)});SUBS.forEach(([m])=>{const v=document.getElementById(`sv${id}-${m}`);if(v)v.innerHTML=subViz(m,-1)});if(same)return;TR.stop();A.n=n;A.k=0;A.run=true;animCur=id;subTick(id);return}
+ if(d.subbpm!=null){ANIMS[+d.subbpm].a.bpm=+d.v;b.parentElement.querySelectorAll('[data-subbpm]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
  if(d.spat!=null){const A=ANIMS[+d.spat];A.pat=d.p;A.k=0;b.parentElement.querySelectorAll('[data-spat]').forEach(x=>x.setAttribute('aria-pressed',x===b));const sv=$('#ssv'+d.spat);if(sv)sv.innerHTML=strumSVG(A.pat,-1);return}
  if(d.int!=null){const r=57+Math.floor(Math.random()*5),i=+d.int;const t0=now();pluck(r,t0,{cut:.9});pluck(r+i,t0+.7,{cut:1.2});pluck(r,t0+1.6,{cut:1.2,v:.5});pluck(r+i,t0+1.6,{cut:1.2,v:.5});return}
  if(d.kt!=null){ktKey=+d.kt;const k=$('#kt');if(k)k.outerHTML=keyTab();return}
