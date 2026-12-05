@@ -327,7 +327,7 @@ function Supa(C){
  const ok=r=>{if(r.error)throw r.error;return r.data};
  const S={demo:false,sb,
   async init(){const h=new URLSearchParams(location.hash.slice(1));const k=h.get('k');
-   if(k){try{const[email,password]=atob(k.replace(/-/g,'+').replace(/_/g,'/')).split('\n');await sb.auth.signOut().catch(()=>{});const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}catch(e){history.replaceState(null,'',location.pathname);throw{need:'badlink'}}history.replaceState(null,'',location.pathname)}
+   if(k){try{localStorage.setItem('nido.key',k)}catch(e){}try{const[email,password]=atob(k.replace(/-/g,'+').replace(/_/g,'/')).split('\n');await sb.auth.signOut().catch(()=>{});const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}catch(e){history.replaceState(null,'',location.pathname);throw{need:'badlink'}}history.replaceState(null,'',location.pathname)}
    const{data}=await sb.auth.getSession();if(!data.session)throw{need:'link'};
    const row=ok(await sb.from('nido_members').select('*').eq('id',data.session.user.id).maybeSingle());
    if(!row){throw{need:'bootstrap',email:data.session.user.email}}
@@ -406,7 +406,11 @@ function gate(e){SH.style.display='none';const box=document.createElement('div')
  if(e&&e.need==='bootstrap'){box.innerHTML=`<div style="max-width:420px">${NEST}<h1 style="margin-bottom:10px">Crear el Nido</h1><p>Eres el primero: serás el administrador y podrás invitar a la familia.</p><label class="field"><span>Tu nombre, como te verá la familia</span><input id="bn" value="Maxim"></label><button class="btn wide" id="bgo">Crear el Nido</button></div>`;document.body.appendChild(box);
   $('#bgo').onclick=async()=>{try{await store.bootstrap($('#bn').value.trim()||'Yo');location.reload()}catch(x){toast('No se pudo: '+x.message)}};return}
  box.innerHTML=`<div style="max-width:440px">${NEST}<h1 style="margin-bottom:10px">Bienvenido a Nido</h1><p>${e&&e.need==='badlink'?'Ese enlace ya no funciona. Pide uno nuevo a quien te invitó.':'Para entrar, abre el enlace personal que te ha enviado tu familiar.'}</p>
+ <div class="cardx" style="text-align:left;margin-top:18px"><b>¿Ya tienes el enlace copiado?</b><button class="btn wide" id="gpaste" style="margin-top:10px">Pegar mi enlace y entrar</button><input id="glink" placeholder="o pégalo aquí" style="width:100%;margin-top:10px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-size:16px"></div>
  <details style="margin-top:22px;text-align:left"><summary class="mut sm">Soy el administrador</summary><label class="field"><span>Email</span><input id="le" type="email" autocomplete="email"></label><label class="field"><span>Contraseña</span><input id="lp" type="password" autocomplete="current-password"></label><button class="btn wide" id="lgo">Entrar</button></details></div>`;document.body.appendChild(box);
+ const useLink=t=>{const m=String(t||'').match(/[#&]k=([A-Za-z0-9_-]+)/);if(!m){toast('Eso no parece un enlace de Nido');return}location.hash='k='+m[1];location.reload()};
+ $('#gpaste').onclick=async()=>{const v=$('#glink').value.trim();if(v)return useLink(v);try{useLink(await navigator.clipboard.readText())}catch(x){toast('Mantén pulsada la casilla y elige Pegar')}};
+ $('#glink').addEventListener('change',()=>useLink($('#glink').value));
  $('#lgo').onclick=async()=>{try{await store.loginEmail($('#le').value.trim(),$('#lp').value);location.reload()}catch(x){toast('Email o contraseña incorrectos')}}}
 
 /* ================= render: lista ================= */
@@ -415,7 +419,7 @@ function tabsHTML(){const un=st.chats.reduce((s,c)=>s+(+c.unread||0),0);return`<
 async function renderList(){
  if(st.tab==='chats'){st.chats=await store.chatList();const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   L.innerHTML=`<div class="top"><div class="brand">${NEST}<h1>Nido</h1></div><span style="flex:1"></span>${store.demo?'<span class="badge">Demo</span>':''}</div>
-  <div class="scroll" id="clist">${!standalone&&!store.demo&&!prefs.hideInstall?`<div class="install">${IC.bell.replace('<svg','<svg style="width:30px;height:30px;color:var(--acc);flex:none"')}<div class="sm" style="flex:1"><b>Instala Nido</b> para recibir avisos: ${/iPhone|iPad/.test(navigator.userAgent)?'pulsa Compartir y luego "Añadir a pantalla de inicio".':'menú del navegador → "Instalar aplicación".'}</div><button class="iconb" data-act="hideInstall" aria-label="Ocultar">${IC.x}</button></div>`:''}
+  <div class="scroll" id="clist">${!standalone&&!store.demo&&!prefs.hideInstall?`<div class="install">${IC.bell.replace('<svg','<svg style="width:30px;height:30px;color:var(--acc);flex:none"')}<div class="sm" style="flex:1"><b>Instala Nido</b> para recibir avisos: ${/iPhone|iPad/.test(navigator.userAgent)?'1) pulsa <b>Copiar mi llave</b> · 2) Compartir → "Añadir a pantalla de inicio" · 3) abre Nido desde el icono y pulsa "Pegar mi enlace".<br><button class="btn soft" data-act="copyKey" style="margin-top:8px;min-height:44px">Copiar mi llave</button>':'menú del navegador → "Instalar aplicación".'}</div><button class="iconb" data-act="hideInstall" aria-label="Ocultar">${IC.x}</button></div>`:''}
   ${st.chats.map((c,i)=>{const lk=c.last_kind,who=c.last_sender&&!isMe(c.last_sender)&&c.is_group?mem(c.last_sender).name.split(' ')[0]+': ':isMe(c.last_sender)?'Tú: ':'';const prev=lk==='image'?'Foto':lk==='audio'?'Mensaje de voz':lk==='poll'?'Encuesta: '+(c.last_body||''):lk==='plan'?'Plan: '+(c.last_body||''):lk==='album'?'Álbum: '+(c.last_body||''):lk==='deleted'?'Mensaje borrado':(c.last_body||'');
    return`<button class="crow ${st.chat===c.id?'sel':''}" data-chat="${c.id}" style="animation-delay:${i*30}ms">${chatAvatar(c)}<div style="flex:1;min-width:0"><div class="t"><b>${esc(chatTitle(c))}</b><span class="sm ${+c.unread?'':'mut'}" style="${+c.unread?'color:var(--acc);font-weight:800':''}">${listTime(c.last_at)}</span></div><div class="t"><span class="last">${esc(lk==='system'?c.last_body:who+prev)}</span>${+c.unread?`<span class="n">${c.unread}</span>`:''}</div></div></button>`}).join('')||'<div class="empty">Aún no hay chats.</div>'}<div style="height:90px"></div></div>
   <button class="fab" data-act="newChat" aria-label="Nuevo chat">${IC.plus}</button>${tabsHTML()}`}
@@ -614,6 +618,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(a==='saveName'){const n=$('#myname').value.trim();if(n){await store.updateMe({name:n});st.members.set(store.me().id,store.me());toast('Nombre guardado');renderMe()}}
  if(a==='enablePush'){try{await store.enablePush();toast('Avisos activados');renderMe()}catch(x){toast(x.message==='denied'?'Has dicho que no. Puedes cambiarlo en Ajustes.':'No se pudieron activar aquí')}}
  if(a==='testPush'){try{await store.testPush();toast('Enviado. Te llegará en unos segundos')}catch(x){toast('No se pudo enviar la prueba')}}
+ if(a==='copyKey'){let k='';try{k=localStorage.getItem('nido.key')||''}catch(x){}if(!k){toast('Pide a tu familiar un enlace nuevo');return}navigator.clipboard?.writeText(location.origin+location.pathname+'#k='+k).then(()=>toast('Llave copiada. Ahora añade Nido a la pantalla de inicio'),()=>toast('No se pudo copiar'))}
  if(a==='hideInstall'){prefs.hideInstall=1;savePrefs();renderList()}
  if(a==='logout')store.logout();
 });
