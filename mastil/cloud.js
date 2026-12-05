@@ -36,7 +36,7 @@ async function enablePush(){if(!('Notification' in window)||!('serviceWorker' in
  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('denied');
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(C.vapidPublicKey)});
  const j=sub.toJSON();const{error}=await sb.from('push_subs').upsert({user_id:Cloud.user.id,app:APP,endpoint:j.endpoint,sub:j,ua:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'});if(error)throw error;await syncReminders(true)}
-async function testPush(){const{data}=await sb.auth.getSession();const r=await fetch(C.supabaseUrl+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token,apikey:C.supabaseKey},body:JSON.stringify({test:true,app:APP})});return r.ok?r.json():Promise.reject(new Error('test'))}
+async function testPush(){const{data}=await sb.auth.getSession();const r=await fetch(C.supabaseUrl+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token,apikey:C.supabaseKey},body:JSON.stringify({test:true,app:APP})});const t=await r.text();if(!r.ok)throw new Error('HTTP '+r.status+': '+t.slice(0,180));return JSON.parse(t)}
 
 /* ---------- panel ---------- */
 let email='',msg='';
@@ -49,7 +49,7 @@ function openSettings(){if(!enabled)return;const L=document.createElement('div')
   <section><h3>Tu cuenta</h3>${u?`<p>Conectado como <b>${esc(u.email)}</b>. Tus datos se sincronizan entre el móvil y el ordenador.</p><button class="cl-btn cl-ghost" data-c="logout">Cerrar sesión</button>`:
    `<p>Entra con tu email y contraseña para guardar tus datos en la nube y activar el coach y los avisos. La misma cuenta sirve para Forja y Mástil.</p><form data-f="login" class="cl-col"><input type="email" name="e" required autocomplete="email" placeholder="tu@email.com" value="${esc(email)}" aria-label="Email"><input type="password" name="p" required minlength="6" autocomplete="current-password" placeholder="Contraseña (mín. 6)" aria-label="Contraseña"><div class="cl-row"><button class="cl-btn" name="a" value="in">Entrar</button><button class="cl-btn cl-ghost" name="a" value="up">Crear cuenta</button></div></form>`}${u?'':'<p><button class="cl-link" data-c="skip">Usar sin cuenta en este dispositivo</button></p>'}</section>
   ${u?`<section><h3>Notificaciones</h3>${isIOS&&!standalone()?`<p class="cl-warn">En iPhone, las notificaciones solo funcionan con la app instalada: pulsa <b>Compartir</b> en Safari → <b>Añadir a pantalla de inicio</b>, ábrela desde el icono y vuelve aquí.</p>`:
-   subOk?`<p>Activadas en este dispositivo.</p><button class="cl-btn cl-ghost" data-c="test">Enviar una de prueba</button>`:perm==='denied'?`<p class="cl-warn">Las notificaciones están bloqueadas. Actívalas en Ajustes del sistema → Notificaciones → esta app.</p>`:`<button class="cl-btn" data-c="push">Activar notificaciones</button>`}
+   subOk?`<p>Activadas en este dispositivo.</p><div class="cl-row"><button class="cl-btn cl-ghost" data-c="test">Enviar una de prueba</button><button class="cl-btn cl-ghost" data-c="push">Volver a registrar</button></div>`:perm==='denied'?`<p class="cl-warn">Las notificaciones están bloqueadas. Actívalas en Ajustes del sistema → Notificaciones → esta app.</p>`:`<button class="cl-btn" data-c="push">Activar notificaciones</button>`}
    <div class="cl-list">${(window.APP_REMINDER_PREFS||[]).map(d=>`<label class="cl-pref"><input type="checkbox" data-k="${d.k}" ${P[d.k].on?'checked':''}><span>${esc(d.l)}</span><input type="time" data-t="${d.k}" value="${esc(P[d.k].t)}" aria-label="Hora"></label>`).join('')}</div>
    <p class="cl-small">Los avisos se programan para las próximas 2 semanas cada vez que abres la app.</p></section>`:''}</div>`;
  };
@@ -58,7 +58,7 @@ function openSettings(){if(!enabled)return;const L=document.createElement('div')
   if(c==='skip'){try{localStorage.setItem('cloud.skip','1')}catch(x){}close();return}
   if(c==='logout'){await sb.auth.signOut();Cloud.user=null}
   if(c==='push'){b.disabled=true;try{await enablePush();msg='Notificaciones activadas.'}catch(x){msg=x.message==='install'?'Primero instala la app en la pantalla de inicio.':x.message==='denied'?'Has denegado el permiso. Puedes cambiarlo en Ajustes del sistema.':'No se pudieron activar en este navegador.'}}
-  if(c==='test'){try{await testPush();msg='Enviada. Debería llegarte en unos segundos.'}catch(x){msg='No se pudo enviar la prueba.'}}
+  if(c==='test'){try{const j=await testPush();msg=j.sent?'Enviada. Debería llegarte en unos segundos.':'El servidor no encontró este dispositivo. Pulsa Activar notificaciones otra vez.'}catch(x){msg='No se pudo enviar la prueba ('+(x.message||'sin conexión')+').'}}
   draw()});
  L.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,act=(e.submitter&&e.submitter.value)||'in';email=f.e.value.trim();const pw=f.p.value;msg='';
   const r=act==='up'?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});

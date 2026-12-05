@@ -1,5 +1,5 @@
 /* Service worker: app sin conexión + notificaciones push */
-const V='forja-202612050217';
+const V='forja-202612050222';
 const CORE=['./','./index.html','./manifest.webmanifest','./config.js','./cloud.js','./supabase.js','./icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('forja-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
