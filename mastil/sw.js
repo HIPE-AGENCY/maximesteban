@@ -1,5 +1,5 @@
 /* Service worker: app sin conexión + notificaciones push */
-const V='mastil-202612050208';
+const V='mastil-202612050217';
 const CORE=['./','./index.html','./manifest.webmanifest','./config.js','./cloud.js','./supabase.js','./icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mastil-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

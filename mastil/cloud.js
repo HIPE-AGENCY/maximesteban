@@ -39,7 +39,7 @@ async function enablePush(){if(!('Notification' in window)||!('serviceWorker' in
 async function testPush(){const{data}=await sb.auth.getSession();const r=await fetch(C.supabaseUrl+'/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token,apikey:C.supabaseKey},body:JSON.stringify({test:true,app:APP})});return r.ok?r.json():Promise.reject(new Error('test'))}
 
 /* ---------- panel ---------- */
-let email='',stage='email',msg='';
+let email='',msg='';
 function openSettings(){if(!enabled)return;const L=document.createElement('div');L.className='cl-ovl';document.body.appendChild(L);
  const close=()=>L.remove();L.addEventListener('click',e=>{if(e.target===L)close()});
  const draw=async()=>{const u=Cloud.user,P=prefs();const perm=('Notification' in window)?Notification.permission:'unsupported';let subOk=false;
@@ -47,8 +47,7 @@ function openSettings(){if(!enabled)return;const L=document.createElement('div')
   L.innerHTML=`<div class="cl-sheet" role="dialog" aria-modal="true"><div class="cl-row cl-sp"><h2>Cuenta y avisos</h2><button class="cl-btn cl-ghost" data-c="close">Cerrar</button></div>
   ${msg?`<p class="cl-msg">${esc(msg)}</p>`:''}
   <section><h3>Tu cuenta</h3>${u?`<p>Conectado como <b>${esc(u.email)}</b>. Tus datos se sincronizan entre el móvil y el ordenador.</p><button class="cl-btn cl-ghost" data-c="logout">Cerrar sesión</button>`:
-   stage==='email'?`<p>Entra con tu email para guardar tus datos en la nube y activar el coach y los avisos. Te mandamos un código de 6 dígitos.</p><form data-f="email" class="cl-row"><input type="email" required autocomplete="email" placeholder="tu@email.com" value="${esc(email)}" aria-label="Email"><button class="cl-btn">Enviar código</button></form>`:
-   `<p>Escribe el código que te hemos enviado a <b>${esc(email)}</b>.</p><form data-f="code" class="cl-row"><input inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Código"><button class="cl-btn">Entrar</button></form><button class="cl-link" data-c="back">Cambiar email</button>`}${u?'':'<p><button class="cl-link" data-c="skip">Usar sin cuenta en este dispositivo</button></p>'}</section>
+   `<p>Entra con tu email y contraseña para guardar tus datos en la nube y activar el coach y los avisos. La misma cuenta sirve para Forja y Mástil.</p><form data-f="login" class="cl-col"><input type="email" name="e" required autocomplete="email" placeholder="tu@email.com" value="${esc(email)}" aria-label="Email"><input type="password" name="p" required minlength="6" autocomplete="current-password" placeholder="Contraseña (mín. 6)" aria-label="Contraseña"><div class="cl-row"><button class="cl-btn" name="a" value="in">Entrar</button><button class="cl-btn cl-ghost" name="a" value="up">Crear cuenta</button></div></form>`}${u?'':'<p><button class="cl-link" data-c="skip">Usar sin cuenta en este dispositivo</button></p>'}</section>
   ${u?`<section><h3>Notificaciones</h3>${isIOS&&!standalone()?`<p class="cl-warn">En iPhone, las notificaciones solo funcionan con la app instalada: pulsa <b>Compartir</b> en Safari → <b>Añadir a pantalla de inicio</b>, ábrela desde el icono y vuelve aquí.</p>`:
    subOk?`<p>Activadas en este dispositivo.</p><button class="cl-btn cl-ghost" data-c="test">Enviar una de prueba</button>`:perm==='denied'?`<p class="cl-warn">Las notificaciones están bloqueadas. Actívalas en Ajustes del sistema → Notificaciones → esta app.</p>`:`<button class="cl-btn" data-c="push">Activar notificaciones</button>`}
    <div class="cl-list">${(window.APP_REMINDER_PREFS||[]).map(d=>`<label class="cl-pref"><input type="checkbox" data-k="${d.k}" ${P[d.k].on?'checked':''}><span>${esc(d.l)}</span><input type="time" data-t="${d.k}" value="${esc(P[d.k].t)}" aria-label="Hora"></label>`).join('')}</div>
@@ -56,15 +55,16 @@ function openSettings(){if(!enabled)return;const L=document.createElement('div')
  };
  L.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;msg='';
   if(c==='close'){close();return}
-  if(c==='back'){stage='email'}
   if(c==='skip'){try{localStorage.setItem('cloud.skip','1')}catch(x){}close();return}
   if(c==='logout'){await sb.auth.signOut();Cloud.user=null}
   if(c==='push'){b.disabled=true;try{await enablePush();msg='Notificaciones activadas.'}catch(x){msg=x.message==='install'?'Primero instala la app en la pantalla de inicio.':x.message==='denied'?'Has denegado el permiso. Puedes cambiarlo en Ajustes del sistema.':'No se pudieron activar en este navegador.'}}
   if(c==='test'){try{await testPush();msg='Enviada. Debería llegarte en unos segundos.'}catch(x){msg='No se pudo enviar la prueba.'}}
   draw()});
- L.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input');msg='';
-  if(f.dataset.f==='email'){email=inp.value.trim();const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)msg='No se pudo enviar: '+error.message;else stage='code'}
-  else{const{error}=await sb.auth.verifyOtp({email,token:inp.value.trim(),type:'email'});if(error)msg='Código incorrecto o caducado.';else{stage='email';const{data}=await sb.auth.getSession();Cloud.user=data.session.user;try{localStorage.removeItem('cloud.skip')}catch(x){}await pull();msg='Listo. Ya estás dentro.'}}
+ L.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,act=(e.submitter&&e.submitter.value)||'in';email=f.e.value.trim();const pw=f.p.value;msg='';
+  const r=act==='up'?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+  if(r.error){msg=act==='up'?'No se pudo crear la cuenta: '+r.error.message:(/confirm/i.test(r.error.message)?'Confirma tu email con el enlace que te enviamos y vuelve a entrar.':'Email o contraseña incorrectos. Si es tu primera vez, pulsa Crear cuenta.')}
+  else if(!r.data.session){msg='Cuenta creada. Confirma tu email con el enlace que te hemos enviado y después entra aquí con tu contraseña.'}
+  else{Cloud.user=r.data.session.user;try{localStorage.removeItem('cloud.skip')}catch(x){}await pull();msg='Listo. Ya estás dentro.'}
   draw()});
  L.addEventListener('change',e=>{const P=prefs();const k=e.target.dataset.k||e.target.dataset.t;if(!k)return;if(e.target.dataset.k)P[k].on=e.target.checked;else P[k].t=e.target.value;setPrefs(P);syncReminders(true)});
  draw()}
@@ -73,8 +73,8 @@ const st=document.createElement('style');st.textContent=`.cl-ovl{position:fixed;
 .cl-sheet{background:var(--bg,#fff);color:var(--ink,#111);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font:16px/1.5 inherit}
 @media(min-width:700px){.cl-ovl{align-items:center}.cl-sheet{border-radius:22px}}
 .cl-sheet h2{margin:0;font-size:24px}.cl-sheet h3{margin:18px 0 6px;font-size:17px}.cl-sheet section{border-top:1px solid var(--line,#ddd);margin-top:12px}
-.cl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cl-sp{justify-content:space-between}
-.cl-sheet input[type=email],.cl-sheet input[inputmode]{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--card,#fff);color:inherit}
+.cl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cl-col{display:grid;gap:8px}.cl-sp{justify-content:space-between}
+.cl-sheet input[type=email],.cl-sheet input[type=password]{flex:1;min-width:0;min-height:46px;border:1.5px solid var(--line,#ccc);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--card,#fff);color:inherit}
 .cl-btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:700;background:var(--acc,var(--red,#d33));color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .cl-ghost{background:transparent;color:inherit;border:1.5px solid var(--line,#ccc)}.cl-link{background:none;border:0;color:inherit;text-decoration:underline;padding:8px 0;font:inherit;cursor:pointer}
 .cl-msg{background:var(--card,#f4f4f4);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.cl-warn{background:color-mix(in srgb,var(--acc,var(--red,#d33)) 12%,transparent);border-radius:12px;padding:10px 12px}
