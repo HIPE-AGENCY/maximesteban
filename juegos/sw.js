@@ -1,5 +1,5 @@
 /* Recreo · funciona sin conexión: guarda todo al instalar y lo sirve desde caché */
-const V='recreo-202612062049';
+const V='recreo-202612062112';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('recreo-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
