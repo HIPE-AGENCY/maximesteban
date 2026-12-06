@@ -34,7 +34,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.45 "Nunito",system-ui,sans-serif;overflow:hidden}
+body{margin:0;position:fixed;inset:0;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.45 "Nunito",system-ui,sans-serif;overflow:hidden}
 h1,h2,h3{margin:0;line-height:1.1;font-weight:900;text-wrap:balance}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -44,8 +44,9 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-.shell{height:100dvh;display:grid;grid-template-columns:1fr;position:relative;overflow:hidden}
-.pane{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--bg)}
+.shell{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vh,100dvh);display:grid;grid-template-columns:1fr;overflow:hidden}
+.pane{display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--bg)}
+body.kb .composer{padding-bottom:8px}body.kb .tabs{display:none}
 .list{position:relative}
 .detail{position:absolute;inset:0;z-index:5;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:-10px 0 30px #0000001a}
 .shell.open .detail{transform:none}
@@ -169,9 +170,9 @@ button{cursor:pointer}
 
 <style>
 /* hojas, álbumes, familia, ajustes */
-.ovl{position:fixed;inset:0;z-index:60;background:#0007;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.ovl{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vh,100dvh);z-index:60;background:#0007;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:up .32s cubic-bezier(.2,1,.3,1)}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:calc(var(--vh,100dvh) - 16px);overflow:auto;border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:up .32s cubic-bezier(.2,1,.3,1)}
 @keyframes up{from{transform:translateY(100%)}}
 @media(min-width:700px){.ovl{align-items:center}.sheet{border-radius:28px}}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
@@ -402,7 +403,7 @@ async function boot(){
  if(LIVE&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat)openChat(e.data.chat)})}
 }
 async function refreshMembers(){(await store.members()).forEach(m=>st.members.set(m.id,m))}
-function gate(e){SH.style.display='none';const box=document.createElement('div');box.className='empty';box.style.height='100dvh';
+function gate(e){SH.style.display='none';const box=document.createElement('div');box.className='empty';box.style.cssText='position:fixed;inset:0;height:auto;overflow-y:auto';
  if(e&&e.need==='bootstrap'){box.innerHTML=`<div style="max-width:420px">${NEST}<h1 style="margin-bottom:10px">Crear el Nido</h1><p>Eres el primero: serás el administrador y podrás invitar a la familia.</p><label class="field"><span>Tu nombre, como te verá la familia</span><input id="bn" value="Maxim"></label><button class="btn wide" id="bgo">Crear el Nido</button></div>`;document.body.appendChild(box);
   $('#bgo').onclick=async()=>{try{await store.bootstrap($('#bn').value.trim()||'Yo');location.reload()}catch(x){toast('No se pudo: '+x.message)}};return}
  box.innerHTML=`<div style="max-width:440px">${NEST}<h1 style="margin-bottom:10px">Bienvenido a Nido</h1><p>${e&&e.need==='badlink'?'Ese enlace ya no funciona. Pide uno nuevo a quien te invitó.':'Para entrar, abre el enlace personal que te ha enviado tu familiar.'}</p>
@@ -624,6 +625,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(a==='logout')store.logout();
 });
 addEventListener('resize',()=>{if(!st.chat&&!st.album)renderEmpty()});
+/* teclado del móvil: la cabecera queda fija y solo se encoge la zona de mensajes (como WhatsApp) */
+(()=>{const vv=window.visualViewport;const R=document.documentElement;let raf=0;
+ const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const h=vv?vv.height:innerHeight,top=vv?vv.offsetTop:0;const box=$('#msgs');const atBottom=box&&box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  R.style.setProperty('--vh',h+'px');R.style.setProperty('--vvt',top+'px');document.body.classList.toggle('kb',!!vv&&innerHeight-h>120);
+  if(window.scrollY)window.scrollTo(0,0);if(atBottom&&box)box.scrollTop=box.scrollHeight})};
+ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);document.addEventListener('focusin',()=>setTimeout(fit,50));document.addEventListener('focusout',()=>setTimeout(fit,50));fit()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){resync();if(st.chat)store.markRead(st.chat)}});
 if(store.demo){const n=document.createElement('div');n.className='demo-note';n.textContent='Vista previa con una familia de ejemplo';document.body.appendChild(n)}
 addEventListener('hashchange',()=>{if(/[#&]k=/.test(location.hash))location.reload()});
