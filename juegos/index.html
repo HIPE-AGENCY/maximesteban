@@ -197,8 +197,9 @@ function settingsSheet(){const o=document.createElement('div');o.className='ovl'
   if(e.target===o||t.dataset.x!=null){o.remove();if(!cur)home()}};document.body.appendChild(o)}
 /* ---------- pantalla de juego ---------- */
 function stop(){if(cur&&cur.inst&&cur.inst.destroy)try{cur.inst.destroy()}catch(e){}cur=null}
+function diff(l){return l<=5?['Fácil','#3DD68C']:l<=15?['Normal','#3FA9F5']:l<=30?['Difícil','#FF8A3D']:l<=60?['Muy difícil','#FF5D8F']:['Experto','#B98BFF']}
 function open(id,level){const g=games.find(x=>x.id===id);if(!g)return;stop();const p=prog(id);level=level||p.level;location.hash=id;
- app.innerHTML=`<div class="screen" id="gs"><div class="gbar"><button class="ib" data-a="back" aria-label="Volver">${IC.back}</button><h2>${g.name}<small id="lvl">Nivel ${level}</small></h2><button class="ib" data-a="help" aria-label="Cómo se juega">${IC.help}</button><button class="ib" data-a="restart" aria-label="Reiniciar">${IC.redo}</button></div><div class="info" id="info"></div><div class="stage" id="stage"></div><div class="tools" id="tools"></div></div>`;
+ app.innerHTML=`<div class="screen" id="gs"><div class="gbar"><button class="ib" data-a="back" aria-label="Volver">${IC.back}</button><h2>${g.name}<small id="lvl">Nivel ${level} · <b style="color:${diff(level)[1]}">${diff(level)[0]}</b></small></h2><button class="ib" data-a="help" aria-label="Cómo se juega">${IC.help}</button><button class="ib" data-a="restart" aria-label="Reiniciar">${IC.redo}</button></div><div class="info" id="info"></div><div class="stage" id="stage"></div><div class="tools" id="tools"></div></div>`;
  const gs=$('#gs');gs.querySelector('[data-a=back]').onclick=()=>{sfx.tap();home()};gs.querySelector('[data-a=restart]').onclick=()=>{sfx.tap();open(id,level)};gs.querySelector('[data-a=help]').onclick=()=>help(g);
  const api={level,stage:$('#stage'),tools:$('#tools'),info:$('#info'),sfx,vibe,rng,pick,shuffle,toast,store,IC,
   setInfo:h=>{$('#info').innerHTML=h},
@@ -218,7 +219,7 @@ const CANCOL=[['#E9425B','#A81B33'],['#3FA9F5','#1D6FB8'],['#3DD68C','#1F9A5E'],
 const SCENES=[{sky:['#4FB8FF','#BDE6FF'],floor:['#F3D9A4','#E8C27F']},{sky:['#5B3FD9','#FF9EC4'],floor:['#4A3A8A','#2B1E5A']},{sky:['#7FD4A8','#E8F7C8'],floor:['#8BC34A','#6FA33A']},{sky:['#FF9966','#FFE0A3'],floor:['#C9A27E','#A9805C']}];
 R.register({id:'derribo',name:'Derribo',tagline:'Tumba todas las latas',bg:'linear-gradient(150deg,#1FA2FF,#12D8FA)',
  art:`<svg viewBox="0 0 100 100"><rect x="14" y="62" width="72" height="8" rx="3" fill="#C98B4B"/><rect x="24" y="70" width="6" height="18" fill="#8E5A28"/><rect x="70" y="70" width="6" height="18" fill="#8E5A28"/>${[[20,44],[36,44],[52,44],[68,44],[28,28],[60,28]].map(([x,y])=>`<rect x="${x}" y="${y}" width="14" height="16" rx="3" fill="#7FD3FF" stroke="#fff" stroke-width="1.5"/>`).join('')}${[[29,14,'#E9425B'],[45,26,'#FFC93C'],[61,14,'#E9425B']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><rect width="10" height="14" rx="2.5" fill="${c}"/><rect y="5" width="10" height="3" fill="#fff" opacity=".8"/></g>`).join('')}<circle cx="50" cy="92" r="9" fill="#2B1E5A"/></svg>`,
- help:`<p><b>Toca donde quieras disparar</b>: la bola sale del cañón y va directa a ese punto.</p><p>Tira <b>todas las latas</b> de la mesa. Los bloques de hielo hacen de muro: rómpelos o golpea abajo para que todo se venga abajo. Los grises aguantan dos golpes.</p><p>Las bolas son limitadas: <b>cuantas más te sobren, más estrellas</b>.</p>`,
+ help:`<p><b>Toca donde quieras disparar</b>: la bola sale del cañón y va directa a ese punto.</p><p>Tira <b>todas las latas</b> de la mesa. Los bloques de hielo hacen de muro: rómpelos o golpea abajo para que todo se venga abajo.</p><p>Más adelante salen bloques de <b>piedra</b> (aguantan 2 golpes) y de <b>metal</b> (3 golpes), y las estructuras son cada vez más grandes.</p><p>Las bolas son limitadas: <b>cuantas más te sobren, más estrellas</b>.</p>`,
  mount(A){
   const M=window.Matter;if(!M){A.stage.innerHTML='<p>No se pudo cargar el motor de física.</p>';return{}}
   const lvl=A.level,r=A.rng(lvl*2654435+11),pk=a=>a[Math.floor(r()*a.length)];
@@ -235,7 +236,7 @@ R.register({id:'derribo',name:'Derribo',tagline:'Tumba todas las latas',bg:'line
   const can=(x,y,col)=>{const b=M.Bodies.rectangle(x,y,24,32,{friction:.6,restitution:.05,density:.0011,chamfer:{radius:3},label:'can'});b.render_={type:'can',w:24,h:32,col};M.World.add(W_,b);cans.push(b);return b};
   const ice=(x,y,w,h,hp=1)=>{const b=M.Bodies.rectangle(x,y,w,h,{friction:.5,restitution:.02,density:.0016,chamfer:{radius:4},label:'ice'});b.render_={type:'ice',w,h,hard:hp>1};b.hp=hp;M.World.add(W_,b);blocks.push(b);return b};
   const top=tableY;const c1=CANCOL[Math.floor(r()*CANCOL.length)],c2=CANCOL[Math.floor(r()*CANCOL.length)];
-  const kind=lvl<=2?'pyr':lvl<=4?pk(['pyr','pillars']):pk(['pillars','castle','bridge','pyr','towers','castle']);
+  const kind=lvl<=2?'pyr':lvl<=6?pk(['pyr','pillars','bridge']):lvl<=14?pk(['castle','towers','bridge','pillars']):pk(['fortress','castle','towers','fortress','bridge']);
   const left=tx-tw/2+18,right=tx+tw/2-18,span=right-left;
   if(kind==='pyr'){const rows=lvl<2?3:pk([3,4,5]);for(let row=0;row<rows;row++){const n=rows-row;for(let i=0;i<n;i++)can(tx+(i-(n-1)/2)*26,top-16-row*32,row%2?c2:c1)}}
   if(kind==='pillars'){const n=Math.max(2,Math.min(4,Math.floor(span/62)));const h=pk([1,2]);for(let i=0;i<n;i++){const x=left+span*(i+.5)/n;for(let k=0;k<h;k++)ice(x,top-22-k*44,40,44);can(x,top-h*44-16,c1)}}
@@ -244,8 +245,13 @@ R.register({id:'derribo',name:'Derribo',tagline:'Tumba todas las latas',bg:'line
   if(kind==='castle'){const xs=[left+18,left+span*.36,left+span*.64,right-18];xs.forEach((x,i)=>{const h=i%3===0?3:2;for(let k=0;k<h;k++)ice(x,top-20-k*40,36,40);can(x,top-h*40-16,i%2?c2:c1)});
    ice((xs[1]+xs[2])/2,top-86,xs[2]-xs[1]+40,12);for(let i=0;i<3;i++)can((xs[1]+xs[2])/2+(i-1)*26,top-92-16,c2);ice((xs[1]+xs[2])/2,top-20,30,40,lvl>=10?2:1)}
   if(kind==='towers'){const n=pk([2,3]);for(let i=0;i<n;i++){const x=left+span*(i+.5)/n;const h=pk([2,3]);for(let k=0;k<h;k++){can(x-13,top-16-k*40,c1);can(x+13,top-16-k*40,c1);ice(x,top-36-k*40,56,8)}can(x,top-h*40-16,c2)}}
-  if(lvl>=12)blocks.forEach(b=>{if(r()<.25){b.hp=2;b.render_.hard=true}});
-  let balls=Math.max(5,Math.ceil(cans.length*.8+blocks.length*.35)+(lvl<4?3:1));const ballsStart=balls;
+  if(kind==='fortress'){const rows=lvl<30?3:4,n=Math.floor(span/38);for(let row=0;row<rows;row++)for(let i=0;i<n;i++){const x=left+19+i*(span-38)/(n-1);if(row===rows-1&&i%2)continue;ice(x,top-20-row*40,36,40)}
+   ice(tx-span*.25,top-rows*40-6,span*.5-10,12);ice(tx+span*.25,top-rows*40-6,span*.5-10,12);for(let i=0;i<n;i+=1){const x=left+19+i*(span-38)/(n-1);can(x,top-rows*40-12-16,i%2?c2:c1)}
+   for(let i=0;i<3;i++)can(left+span*(.25+.25*i),top-16,c1)}
+  // bloques más duros cuanto más avanzas: piedra (2 golpes) y metal (3 golpes)
+  const pHard=lvl<8?0:Math.min(.55,(lvl-6)*.03),pMetal=lvl<25?0:Math.min(.3,(lvl-23)*.015);
+  blocks.forEach(b=>{const q=r();if(q<pMetal){b.hp=3;b.render_.hard=true;b.render_.metal=true;M.Body.setDensity(b,.005)}else if(q<pMetal+pHard){b.hp=2;b.render_.hard=true;M.Body.setDensity(b,.0035)}});
+  const k1=Math.max(.45,.85-lvl*.008),k2=Math.max(.18,.4-lvl*.004);let balls=Math.max(5,Math.ceil(cans.length*k1+blocks.reduce((a,b)=>a+b.hp,0)*k2)+(lvl<4?3:1));const ballsStart=balls;
   let done=false,ending=null,shots=[];
   const isDown=c=>c.gone||c.position.y>tableY+40||c.position.x<tx-tw/2-30||c.position.x>tx+tw/2+30;
   let lastLeft=-1;const info=()=>A.setInfo(`<span class="chip">⚪ ${balls}</span><span class="chip">🥫 ${cans.filter(c=>!isDown(c)).length}</span>`);info();
@@ -283,8 +289,9 @@ R.register({id:'derribo',name:'Derribo',tagline:'Tumba todas las latas',bg:'line
    if(rd.type==='can'){const[a,b]=rd.col;const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,b);gr.addColorStop(.3,a);gr.addColorStop(.5,'#ffffffb0');gr.addColorStop(.65,a);gr.addColorStop(1,b);g.fillStyle=gr;rr(-w/2,-h/2,w,h,3);g.fill();
     g.fillStyle='#ffffffd0';g.fillRect(-w/2,-4,w,7);g.fillStyle='#D9DEE8';g.beginPath();g.ellipse(0,-h/2,w/2,4,0,0,7);g.fill();g.fillStyle='#B9C0CF';g.beginPath();g.ellipse(0,-h/2,w/2-3,2.4,0,0,7);g.fill()}
    if(rd.type==='ice'){const d=Math.min(8,w*.18);g.fillStyle=rd.hard?'#D3DAE6':'#B5ECFF';g.beginPath();g.moveTo(-w/2,-h/2);g.lineTo(-w/2+d,-h/2-d*.7);g.lineTo(w/2+d,-h/2-d*.7);g.lineTo(w/2,-h/2);g.fill();g.fillStyle=rd.hard?'#7D879B':'#41A9E0';g.beginPath();g.moveTo(w/2,-h/2);g.lineTo(w/2+d,-h/2-d*.7);g.lineTo(w/2+d,h/2-d*.7);g.lineTo(w/2,h/2);g.fill();
-    const gr=g.createLinearGradient(-w/2,-h/2,w/2,h/2);gr.addColorStop(0,rd.hard?'#B7C3D6':'#7FD3FF');gr.addColorStop(1,rd.hard?'#8B97AD':'#3FB1F0');g.fillStyle=gr;rr(-w/2,-h/2,w,h,4);g.fill();g.strokeStyle='#ffffffb0';g.lineWidth=1.5;g.stroke();
+    const gr=g.createLinearGradient(-w/2,-h/2,w/2,h/2);gr.addColorStop(0,rd.metal?'#6E7891':rd.hard?'#B7C3D6':'#7FD3FF');gr.addColorStop(1,rd.metal?'#3E4660':rd.hard?'#8B97AD':'#3FB1F0');g.fillStyle=gr;rr(-w/2,-h/2,w,h,4);g.fill();g.strokeStyle='#ffffffb0';g.lineWidth=1.5;g.stroke();
     g.strokeStyle='#ffffff70';g.beginPath();g.moveTo(-w/2+5,-h/2+6);g.lineTo(-w/2+5+Math.min(14,w*.3),-h/2+6);g.stroke();
+    if(rd.metal){g.fillStyle='#C9D1E3';[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{g.beginPath();g.arc(a*(w/2-6),b*(h/2-6),2.2,0,7);g.fill()})}
     if(rd.cracked){g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(-w*.3,-h*.4);g.lineTo(-w*.05,-h*.05);g.lineTo(-w*.25,h*.25);g.moveTo(-w*.05,-h*.05);g.lineTo(w*.3,h*.1);g.stroke()}}}
   function draw(now){const w=cv.width,h=cv.height;g.setTransform(1,0,0,1,0,0);
    const ox=(w/dpr-WW*sc)/2,oy=(h/dpr-HH*sc)/2;
@@ -317,35 +324,36 @@ R.register({id:'derribo',name:'Derribo',tagline:'Tumba todas las latas',bg:'line
 (()=>{
 const COLS=['#FF4F6D','#3FA9F5','#FFC93C','#3DD68C','#A66BFF','#FF8A3D','#FF7FC8'];
 const DIRS={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
-const CAP={2:4,3:6};
+const CAP={1:2,2:4,3:6};
 function cellsOf(v){const o=[];const h=v.dir==='L'||v.dir==='R';for(let i=0;i<v.len;i++)o.push(h?[v.x+i,v.y]:[v.x,v.y+i]);return o}
 function pathClear(v,vs,W,H){const occ=new Set();for(const o of vs)if(o!==v&&!o.gone)cellsOf(o).forEach(([x,y])=>occ.add(x+','+y));const[dx,dy]=DIRS[v.dir];const cs=cellsOf(v);
  // casilla de la punta en la dirección de avance
  let head=v.dir==='L'||v.dir==='U'?cs[0]:cs[cs.length-1];let[x,y]=head;const steps=[];while(true){x+=dx;y+=dy;if(x<0||y<0||x>=W||y>=H)return{ok:true};if(occ.has(x+','+y)){return{ok:false,blockAt:steps.length}}steps.push([x,y])}}
 function gen(level,r,R){
- const W=Math.min(7,5+Math.floor(level/8)),H=Math.min(9,6+Math.floor(level/6));
+ const W=Math.min(8,5+Math.floor(level/7)),H=Math.min(9,6+Math.floor(level/5));
  const ncol=Math.min(7,2+Math.floor(level/3));
- const target=Math.min(Math.floor(W*H*.55/2.3),5+Math.floor(level*.8));
+ const target=Math.min(Math.floor(W*H*.6/2.1),5+Math.floor(level*.9));
  for(let att=0;att<300;att++){
   const vs=[];const occ=new Set();
-  for(let t=0;t<400&&vs.length<target;t++){const len=r()<Math.min(.45,level*.04)?3:2;const dir=R.pick(r,['U','D','L','R']);const h=dir==='L'||dir==='R';const x=Math.floor(r()*(W-(h?len-1:0))),y=Math.floor(r()*(H-(h?0:len-1)));const v={id:vs.length,len,dir,x,y};const cs=cellsOf(v);if(cs.some(([a,b])=>occ.has(a+','+b)))continue;
+  for(let t=0;t<400&&vs.length<target;t++){const q=r();const len=level>=6&&q<Math.min(.22,(level-5)*.02)?1:q>1-Math.min(.42,level*.035)?3:2;const dir=R.pick(r,['U','D','L','R']);const h=dir==='L'||dir==='R';const x=Math.floor(r()*(W-(h?len-1:0))),y=Math.floor(r()*(H-(h?0:len-1)));const v={id:vs.length,len,dir,x,y};const cs=cellsOf(v);if(cs.some(([a,b])=>occ.has(a+','+b)))continue;
    // evita que un coche mire de frente a otro pegado (bloqueo mutuo absurdo)
    vs.push(v);cs.forEach(([a,b])=>occ.add(a+','+b))}
   if(vs.length<Math.min(4,target))continue;
+  vs.forEach(v=>{v.frozen=0;v.hidden=false;if(level>=10&&r()<Math.min(.25,.08+level*.004))v.frozen=2+Math.floor(r()*Math.min(5,1+level/12));if(level>=18&&r()<Math.min(.3,.1+level*.003))v.hidden=true});
   // orden de salida posible
   const sim=vs.map(v=>Object.assign({},v)),order=[];let ok=true;
-  while(order.length<sim.length){const free=sim.filter(v=>!v.gone&&pathClear(v,sim,W,H).ok);if(!free.length){ok=false;break}const v=free[Math.floor(r()*free.length)];v.gone=true;order.push(v.id)}
+  while(order.length<sim.length){const free=sim.filter(v=>!v.gone&&order.length>=v.frozen&&pathClear(v,sim,W,H).ok);if(!free.length){ok=false;break}const v=free[Math.floor(r()*free.length)];v.gone=true;order.push(v.id)}
   if(!ok)continue;
   if(level>4&&vs.filter(v=>pathClear(v,vs,W,H).ok).length>vs.length*.6)continue;
   // colores: reparte para que haya mezcla
   const cols=R.shuffle(r,[...Array(7).keys()]).slice(0,ncol);vs.forEach((v,i)=>v.col=cols[i%ncol]);R.shuffle(r,vs.map(v=>v.col)).forEach((c,i)=>vs[i].col=c);
   // cola de viajeros a partir de ese orden
-  const S=5,K=Math.max(2,Math.min(S-1,2+Math.floor(level/6)));const slots=[];let idx=0;const queue=[];
+  const S=5,K=Math.max(2,Math.min(S-1,2+Math.floor(level/5)));const slots=[];let idx=0;const queue=[];
   while(idx<order.length||slots.length){while(slots.length<K&&idx<order.length){const v=vs[order[idx++]];slots.push({col:v.col,left:CAP[v.len]})}
    const sv=slots[r()<.55?0:Math.floor(r()*slots.length)];const col=sv.col;queue.push(col);const first=slots.find(s=>s.col===col&&s.left>0);first.left--;for(let i=slots.length-1;i>=0;i--)if(slots[i].left===0)slots.splice(i,1)}
   return{W,H,vs,queue}}
  return null}
-function carSVG(v,s){const h=v.dir==='L'||v.dir==='R';const L=v.len*s,T=s;const w=h?L:T,ht=h?T:L;const c=COLS[v.col];const LL=v.len*100,bus=v.len===3,cap=CAP[v.len];
+function carSVG(v,s){const h=v.dir==='L'||v.dir==='R';const L=v.len*s,T=s;const w=h?L:T,ht=h?T:L;const c=v.hidden&&!v.shown?'#8A86A8':COLS[v.col];const LL=v.len*100,bus=v.len===3,mini=v.len===1,cap=CAP[v.len];
  // se dibuja mirando a la derecha dentro de un lienzo LLx100 y se gira dentro del propio SVG
  const tr={R:'',L:`rotate(180 ${LL/2} 50)`,D:`translate(100 0) rotate(90)`,U:`translate(0 ${LL}) rotate(-90)`}[v.dir];
  const vb=h?`0 0 ${LL} 100`:`0 0 100 ${LL}`;
@@ -353,25 +361,25 @@ function carSVG(v,s){const h=v.dir==='L'||v.dir==='R';const L=v.len*s,T=s;const 
   <rect x="9" y="14" width="${LL-18}" height="76" rx="${bus?18:24}" fill="#0004"/>
   <rect x="9" y="10" width="${LL-18}" height="76" rx="${bus?18:24}" fill="${c}"/>
   <rect x="9" y="10" width="${LL-18}" height="34" rx="${bus?18:24}" fill="#ffffff35"/>
-  ${bus?`<rect x="${LL-66}" y="20" width="40" height="56" rx="10" fill="#1B1535" opacity=".7"/>`:`<rect x="${LL-76}" y="20" width="30" height="56" rx="10" fill="#1B1535" opacity=".7"/><rect x="18" y="24" width="10" height="48" rx="5" fill="#1B1535" opacity=".45"/>`}
+  ${mini?`<rect x="${LL-44}" y="22" width="22" height="52" rx="8" fill="#1B1535" opacity=".7"/>`:bus?`<rect x="${LL-66}" y="20" width="40" height="56" rx="10" fill="#1B1535" opacity=".7"/>`:`<rect x="${LL-76}" y="20" width="30" height="56" rx="10" fill="#1B1535" opacity=".7"/><rect x="18" y="24" width="10" height="48" rx="5" fill="#1B1535" opacity=".45"/>`}
   <circle cx="${LL-16}" cy="22" r="5" fill="#FFF6C9"/><circle cx="${LL-16}" cy="74" r="5" fill="#FFF6C9"/>
-  <path d="M${LL*.46} 48h22m-9-11 11 11-11 11" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M${mini?LL*.22:LL*.46} 48h${mini?18:22}m-9-11 11 11-11 11" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   </g></svg>`;
  // número de plazas, siempre derecho y legible
- const f=bus?.2:.24;const bx=h?(v.dir==='R'?L*f:L*(1-f)):T/2,by=h?T/2:(v.dir==='D'?L*f:L*(1-f));
- const badge=`<div style="position:absolute;left:${bx-s*.2}px;top:${by-s*.2}px;width:${s*.4}px;height:${s*.4}px;border-radius:50%;background:#fff;color:#1B1535;font-weight:700;font-size:${s*.26}px;display:grid;place-items:center;box-shadow:0 2px 4px #0005;line-height:1">${cap}</div>`;
+ const f=bus?.2:.24;let bx=h?(v.dir==='R'?L*f:L*(1-f)):T/2,by=h?T/2:(v.dir==='D'?L*f:L*(1-f));const bs=mini?.3:.4;if(mini){bx=s*.78;by=s*.22}
+ const badge=(v.hidden&&!v.shown?`<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:${s*.5}px;color:#fff;text-shadow:0 2px 4px #0006">?</div>`:'')+(v.frozen>0?`<div style="position:absolute;inset:3px;border-radius:${s*.2}px;background:linear-gradient(135deg,#d8f3ffcc,#8fd3ffaa);border:2px solid #fff;display:grid;place-items:center;font-weight:700;font-size:${s*.36}px;color:#1d6fb8">❄${v.frozen}</div>`:'')+`<div style="position:absolute;left:${bx-s*bs/2}px;top:${by-s*bs/2}px;width:${s*bs}px;height:${s*bs}px;border-radius:50%;background:#fff;color:#1B1535;font-weight:700;font-size:${s*bs*.65}px;display:grid;place-items:center;box-shadow:0 2px 4px #0005;line-height:1">${cap}</div>`;
  return{w,ht,html:body+badge}}
 const PERSON=c=>`<svg viewBox="0 0 20 30" style="width:100%;height:100%"><circle cx="10" cy="7" r="5.5" fill="${c}"/><path d="M3 29V19a7 7 0 0 1 14 0v10z" fill="${c}"/><circle cx="8" cy="6" r="1.6" fill="#fff" opacity=".6"/></svg>`;
 R.register({id:'atasco',name:'Atasco',tagline:'Saca los coches y sube a todos',bg:'linear-gradient(150deg,#FF9A3D,#FFD23F)',
  art:`<svg viewBox="0 0 100 100"><rect x="8" y="10" width="84" height="56" rx="12" fill="#3A3360"/><rect x="16" y="18" width="36" height="16" rx="6" fill="#FF4F6D"/><rect x="58" y="18" width="16" height="38" rx="6" fill="#3FA9F5"/><rect x="16" y="40" width="36" height="16" rx="6" fill="#3DD68C"/><path d="M26 26h14m-5-5 5 5-5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<g transform="translate(${14+i*15} 72)"><circle cx="5" cy="4" r="4" fill="${['#FF4F6D','#FF4F6D','#3DD68C','#3FA9F5','#FF4F6D'][i]}"/><path d="M0 22v-8a5 5 0 0 1 10 0v8z" fill="${['#FF4F6D','#FF4F6D','#3DD68C','#3FA9F5','#FF4F6D'][i]}"/></g>`).join('')}</svg>`,
- help:`<p>Hay una <b>fila de viajeros</b> de colores esperando y un <b>parking</b> lleno de coches y autobuses.</p><p><b>Toca un vehículo</b> para que salga en la dirección de su flecha. Solo sale si no tiene nada delante. Al salir, aparca en una de las <b>5 plazas de la parada</b>.</p><p>Los viajeros que están en el <b>andén</b> suben solos a cualquier vehículo de su color; la fila avanza. Cuando un vehículo se llena, se va y deja la plaza libre. El número blanco de cada vehículo dice <b>cuántos viajeros caben</b>: los coches llevan 4 y los autobuses 6.</p><p>Si se llenan las plazas y nadie puede subir, pierdes. Piensa qué color va a hacer falta.</p>`,
+ help:`<p>Hay una <b>fila de viajeros</b> de colores esperando y un <b>parking</b> lleno de coches y autobuses.</p><p><b>Toca un vehículo</b> para que salga en la dirección de su flecha. Solo sale si no tiene nada delante. Al salir, aparca en una de las <b>5 plazas de la parada</b>.</p><p>Los viajeros que están en el <b>andén</b> suben solos a cualquier vehículo de su color; la fila avanza. Cuando un vehículo se llena, se va y deja la plaza libre. El número blanco de cada vehículo dice <b>cuántos viajeros caben</b>: los coches llevan 4 y los autobuses 6.</p><p>Si se llenan las plazas y nadie puede subir, pierdes. Piensa qué color va a hacer falta.</p><p>Más adelante aparecen <b>coches congelados ❄</b> (solo se mueven cuando hayas sacado tantos vehículos como marca su número) y <b>coches misteriosos ?</b> (no sabes su color hasta que tienen la salida libre). También hay coches pequeños de 1 casilla con 2 plazas.</p>`,
  mount(A){
   const lvl=A.level;let pz=null;for(let k=0;k<4&&!pz;k++)pz=gen(lvl,A.rng(lvl*65537+k*29+3),A);
   const{W,H}=pz;const vs=pz.vs.map(v=>Object.assign({},v));const queue=pz.queue.slice();const total=queue.length;
-  let S=5,extraUsed=false,done=false,busy=false;const ZONE=lvl<6?8:lvl<20?6:5;const slots=[];// {v,filled,el}
+  let S=5,extraUsed=false,done=false,busy=false;const ZONE=lvl<6?8:lvl<20?6:lvl<40?5:4;const slots=[];// {v,filled,el}
   A.stage.style.flexDirection='column';A.stage.style.justifyContent='space-between';
   A.stage.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>
-   <div id="lot" style="position:relative;margin-top:4px;touch-action:manipulation"></div>
+   <div id="lot" style="position:relative;flex:none;margin-top:4px;touch-action:manipulation"></div>
    <div id="bays" style="display:flex;gap:6px;justify-content:center;width:100%;padding:8px 10px"></div>
    <div id="q" style="width:100%;padding:4px 12px 8px"></div>`;
   const lot=A.stage.querySelector('#lot'),bays=A.stage.querySelector('#bays'),qel=A.stage.querySelector('#q');
@@ -385,13 +393,18 @@ R.register({id:'atasco',name:'Atasco',tagline:'Saca los coches y sube a todos',b
   function drawQueue(){const W_=A.stage.clientWidth-24,pw=Math.min(30,W_/(ZONE+1.5)),sw=Math.min(20,W_/18);const rest=queue.slice(ZONE,ZONE+32);
    qel.innerHTML=`<div style="background:#ffffff14;border:2px solid #ffffff30;border-radius:16px;padding:6px 8px 4px;display:flex;align-items:flex-end;justify-content:center;gap:3px;min-height:${pw*1.5+14}px;position:relative"><span style="position:absolute;top:-10px;left:12px;font-size:.65em;font-weight:700;background:var(--bg);padding:0 6px;color:var(--mut)">ANDÉN · pueden subir</span>${queue.slice(0,ZONE).map(c=>`<div style="width:${pw}px;height:${pw*1.5}px;animation:pop .3s">${PERSON(COLS[c])}</div>`).join('')}</div>
    <div style="display:flex;flex-wrap:wrap;gap:1px;justify-content:center;margin-top:6px;opacity:.8">${rest.map(c=>`<div style="width:${sw}px;height:${sw*1.5}px">${PERSON(COLS[c])}</div>`).join('')}${queue.length>ZONE+32?`<span class="chip" style="margin-left:4px;padding:2px 8px;font-size:.8em">+${queue.length-ZONE-32}</span>`:''}</div>`}
-  layout();addEventListener('resize',layout);
+  const NEWS=[[6,'mini','¡Nuevo! Coches pequeños de 1 casilla: solo llevan 2 viajeros'],[10,'ice','¡Nuevo! Coches congelados ❄: se descongelan al sacar otros vehículos'],[18,'mys','¡Nuevo! Coches misteriosos ?: su color se descubre cuando tienen la salida libre']];
+  for(const[l,k,t]of NEWS)if(lvl>=l&&!A.store.get('atasco.news.'+k)){A.store.set('atasco.news.'+k,1);setTimeout(()=>A.toast(t),900);break}
+  layout();reveal();addEventListener('resize',layout);
   lot.addEventListener('click',e=>{const el=e.target.closest('.veh');if(!el||done)return;const v=vs.find(x=>x.id==el.dataset.id);if(!v||v.gone||v.moving)return;
+   if(v.frozen>0){A.sfx.bad();A.toast(`Congelado: saca ${v.frozen} vehículo${v.frozen>1?'s':''} más para descongelarlo`);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);return}
    const p=pathClear(v,vs,W,H);const[dx,dy]=DIRS[v.dir];
    if(!p.ok){A.sfx.honk();A.vibe(30);const d=Math.max(.25,p.blockAt)*s;el.style.transform=`translate(${dx*d}px,${dy*d}px)`;setTimeout(()=>{el.style.transform='';el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350)},230);return}
    if(slots.length>=S){A.toast('No quedan plazas libres en la parada');el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);A.sfx.bad();return}
    v.gone=true;A.sfx.pop();const far=(Math.max(W,H)+2)*s;el.style.transition='transform .45s cubic-bezier(.5,0,.9,.6),opacity .45s';el.style.transform=`translate(${dx*far}px,${dy*far}px)`;el.style.opacity='0';setTimeout(()=>el.remove(),460);
-   slots.push({v,filled:0});drawBays();setTimeout(tick,250)});
+   slots.push({v,filled:0});v.shown=true;let ch=false;vs.forEach(o=>{if(!o.gone&&o.frozen>0){o.frozen--;ch=true}});reveal();if(ch)A.sfx.tap();drawBays();setTimeout(tick,250)});
+  function reveal(){let ch=false;vs.forEach(o=>{if(!o.gone&&o.hidden&&!o.shown&&pathClear(o,vs,W,H).ok){o.shown=true;ch=true}});redrawCars()}
+  function redrawCars(){vs.forEach(o=>{if(o.gone)return;const el=lot.querySelector(`.veh[data-id="${o.id}"]`);if(el)el.innerHTML=carSVG(o,s).html})}
   function tick(){if(done||busy)return;busy=true;(function step(){
     if(!queue.length){busy=false;if(!done){done=true;A.win(extraUsed?2:3,`${total} viajeros en su sitio`)}return}
     let qi=-1,sl=null;for(let i=0;i<Math.min(ZONE,queue.length)&&!sl;i++){const c=queue[i];const f=slots.find(x=>!x.leaving&&x.v.col===c&&x.filled<CAP[x.v.len]);if(f){qi=i;sl=f}}
@@ -441,8 +454,9 @@ function gen(level,r,R){
    for(let t=0;t<60&&!placed;t++){const x=Math.floor(r()*(W-d.w+1)),y=Math.floor(r()*(H-d.h+1));const b={id:i,col,sh,x,y};if(world.fits(b,x,y,occ)&&sh.every(([dx,dy])=>world.inside(x+dx,y+dy))){blocks.push(b);sh.forEach(([dx,dy])=>occ.add((y+dy)*W+x+dx));placed=true}}}
   if(blocks.length<Math.max(2,nb-1))continue;
   // ningún bloque puede salir directamente al empezar en los primeros niveles difíciles: al menos que haga falta pensar
-  const sim=blocks.map(b=>Object.assign({},b));let left=sim.length,guard=0,firstFree=0;
-  while(left&&guard++<200){let moved=false;for(const b of sim){if(b.gone)continue;if(world.canExit(b,sim)){b.gone=true;left--;moved=true;break}}if(!moved)break}
+  if(level>=12)blocks.forEach(b=>{b.frozen=r()<Math.min(.3,.1+level*.004)?1+Math.floor(r()*Math.min(4,level/12)):0;if(b.frozen>=blocks.length-1)b.frozen=0});
+  const sim=blocks.map(b=>Object.assign({},b));let left=sim.length,guard=0,firstFree=0,out_=0;
+  while(left&&guard++<200){let moved=false;for(const b of sim){if(b.gone||(b.frozen||0)>out_)continue;if(world.canExit(b,sim)){out_++;b.gone=true;left--;moved=true;break}}if(!moved)break}
   if(left)continue;
   firstFree=blocks.filter(b=>world.canExit(b,blocks)).length;
   if(level>6&&firstFree>Math.max(2,blocks.length*.5)&&att<300)continue;
@@ -450,7 +464,7 @@ function gen(level,r,R){
  return null}
 R.register({id:'portales',name:'Portales',tagline:'Cada bloque a su puerta',bg:'linear-gradient(150deg,#2F80ED,#56CCF2)',
  art:`<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#1E3A6E"/><rect x="34" y="4" width="32" height="8" rx="4" fill="#FF4F6D"/><rect x="88" y="40" width="8" height="30" rx="4" fill="#FFC93C"/><rect x="18" y="18" width="30" height="30" rx="7" fill="#FF4F6D"/><circle cx="33" cy="33" r="7" fill="#ffffff44"/><rect x="52" y="44" width="30" height="16" rx="7" fill="#FFC93C"/><rect x="18" y="56" width="16" height="28" rx="7" fill="#3DD68C"/><path d="M50 20v-8m-5 5 5-5 5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
- help:`<p><b>Arrastra los bloques</b> por el tablero. Se mueven casilla a casilla y no pueden atravesar a otros bloques ni las paredes.</p><p>Cada bloque solo puede salir por una <b>puerta de su mismo color</b> en el borde, y <b>tiene que caber</b>: un bloque de 3 de ancho no pasa por una puerta de 2.</p><p>Saca todos los bloques para ganar. Cuantos menos movimientos, más estrellas.</p>`,
+ help:`<p><b>Arrastra los bloques</b> por el tablero. Se mueven casilla a casilla y no pueden atravesar a otros bloques ni las paredes.</p><p>Cada bloque solo puede salir por una <b>puerta de su mismo color</b> en el borde, y <b>tiene que caber</b>: un bloque de 3 de ancho no pasa por una puerta de 2.</p><p>Más adelante hay <b>bloques congelados ❄</b>: se descongelan cuando hayas sacado tantos bloques como marca su número.</p><p>Saca todos los bloques para ganar. Cuantos menos movimientos, más estrellas.</p>`,
  mount(A){
   const lvl=A.level;let pz=null;for(let k=0;k<4&&!pz;k++)pz=gen(lvl,A.rng(lvl*104729+k*17+5),A);
   const{W,H}=pz;const world=mkWorld(W,H,pz.walls,pz.gates);
@@ -477,12 +491,13 @@ R.register({id:'portales',name:'Portales',tagline:'Cada bloque a su puerta',bg:'
   function blockEl(b){const C=COLS[b.col],d=dims(b.sh),set=new Set(b.sh.map(([x,y])=>x+','+y)),has=(x,y)=>set.has(x+','+y);const g=3,rad=s*.24;
    const el=document.createElement('div');el.className='blk';el.style.cssText=`position:absolute;left:0;top:0;width:${d.w*s}px;height:${d.h*s}px;transition:transform .12s ease-out;z-index:2;cursor:grab;filter:drop-shadow(0 5px 0 ${C.d}) drop-shadow(0 8px 10px #0005)`;
    el.innerHTML=b.sh.map(([x,y])=>{const L=has(x-1,y),Rr=has(x+1,y),T=has(x,y-1),B=has(x,y+1);return`<div style="position:absolute;left:${x*s+(L?0:g)}px;top:${y*s+(T?0:g)}px;width:${s-(L?0:g)-(Rr?0:g)}px;height:${s-(T?0:g)-(B?0:g)}px;background:${C.c};border-radius:${!L&&!T?rad:0}px ${!Rr&&!T?rad:0}px ${!Rr&&!B?rad:0}px ${!L&&!B?rad:0}px"><div style="position:absolute;left:50%;top:50%;width:${s*.42}px;height:${s*.42}px;margin:-${s*.21}px;border-radius:50%;background:${C.c};box-shadow:inset 0 ${-s*.05}px 0 ${C.d},0 ${s*.04}px ${s*.06}px #0003, inset 0 ${s*.04}px 0 #ffffff55"></div></div>`}).join('');
+   if(b.frozen>0)el.innerHTML+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:linear-gradient(135deg,#e6f7ffdd,#9fdcffbb);border:2px solid #fff;display:grid;place-items:center;font-weight:700;font-size:${s*.4}px;color:#1d6fb8">❄${b.frozen}</div>`;
    el.dataset.id=b.id;return el}
   function placeEl(b){if(!b.el){b.el=blockEl(b);board.appendChild(b.el)}else{const n=blockEl(b);b.el.replaceWith(n);b.el=n}b.el.style.transform=`translate(${b.x*s}px,${b.y*s}px)`;if(b.gone)b.el.remove()}
   layout();addEventListener('resize',layout);
   /* arrastre */
   let drag=null;
-  board.addEventListener('pointerdown',e=>{if(done)return;const el=e.target.closest('.blk');if(!el)return;const b=blocks.find(x=>x.id==el.dataset.id);if(!b||b.gone)return;board.setPointerCapture(e.pointerId);drag={b,sx:e.clientX,sy:e.clientY,ox:b.x,oy:b.y,moved:false};el.style.zIndex=5;el.style.cursor='grabbing';el.style.transition='transform .06s linear';A.sfx.tap()});
+  board.addEventListener('pointerdown',e=>{if(done)return;const el=e.target.closest('.blk');if(!el)return;const b=blocks.find(x=>x.id==el.dataset.id);if(!b||b.gone)return;if(b.frozen>0){A.sfx.bad();A.toast(`Congelado: saca ${b.frozen} bloque${b.frozen>1?'s':''} más`);el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);return}board.setPointerCapture(e.pointerId);drag={b,sx:e.clientX,sy:e.clientY,ox:b.x,oy:b.y,moved:false};el.style.zIndex=5;el.style.cursor='grabbing';el.style.transition='transform .06s linear';A.sfx.tap()});
   board.addEventListener('pointermove',e=>{if(!drag)return;const b=drag.b;const tx=drag.ox+Math.round((e.clientX-drag.sx)/s),ty=drag.oy+Math.round((e.clientY-drag.sy)/s);const occ=world.occOf(blocks,b);let guard=0;
    while((b.x!==tx||b.y!==ty)&&guard++<40){const dx=Math.sign(tx-b.x),dy=Math.sign(ty-b.y);const ax=Math.abs(tx-b.x)>=Math.abs(ty-b.y);const tries=ax?[[dx,0],[0,dy]]:[[0,dy],[dx,0]];let ok=false;
     for(const[mx,my]of tries){if(!mx&&!my)continue;if(world.fits(b,b.x+mx,b.y+my,occ)){b.x+=mx;b.y+=my;ok=true;drag.moved=true;A.sfx.slide();break}}if(!ok)break}
@@ -494,9 +509,10 @@ R.register({id:'portales',name:'Portales',tagline:'Cada bloque a su puerta',bg:'
    let dx=0,dy=0;if(b.y<0)dy=-3;else if(b.y>=H-dims(b.sh).h+1&&b.y>0)dy=3;if(b.x<0)dx=-3;else if(b.x>W-dims(b.sh).w)dx=3;
    el.style.transform=`translate(${(b.x+dx)*s}px,${(b.y+dy)*s}px) scale(.6)`;el.style.opacity='0';setTimeout(()=>el.remove(),380);
    const sp=document.createElement('div');sp.style.cssText=`position:absolute;inset:0;border-radius:${s*.3}px;box-shadow:inset 0 0 0 4px ${C.c};pointer-events:none;animation:fade .4s reverse forwards`;board.appendChild(sp);setTimeout(()=>sp.remove(),420);
+   b.thawed=[];blocks.forEach(o=>{if(!o.gone&&o.frozen>0){o.frozen--;b.thawed.push(o.id);placeEl(o)}});
    info();if(blocks.every(x=>x.gone)){done=true;const k=moves+1;A.win(k<=total*1.4?3:k<=total*2.4?2:1,`${total} bloques en ${k} movimientos`)}}
   A.tools.innerHTML=`<button class="tb" data-t="undo">${A.IC.undo}Deshacer</button>`;
-  A.tools.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||done)return;if(b.dataset.t==='undo'){const h=hist.pop();if(!h){A.toast('Nada que deshacer');return}const bl=blocks.find(x=>x.id===h.id);bl.x=h.x;bl.y=h.y;if(bl.gone){bl.gone=false;bl.el=null}placeEl(bl);moves=Math.max(0,moves-1);info();A.sfx.tap()}};
+  A.tools.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||done)return;if(b.dataset.t==='undo'){const h=hist.pop();if(!h){A.toast('Nada que deshacer');return}const bl=blocks.find(x=>x.id===h.id);bl.x=h.x;bl.y=h.y;if(bl.gone){bl.gone=false;bl.el=null;(bl.thawed||[]).forEach(id=>{const o=blocks.find(x=>x.id===id);if(o){o.frozen++;placeEl(o)}});bl.thawed=[]}placeEl(bl);moves=Math.max(0,moves-1);info();A.sfx.tap()}};
   return{destroy(){removeEventListener('resize',layout)}}}});
 })();
 
@@ -507,21 +523,29 @@ R.register({id:'portales',name:'Portales',tagline:'Cada bloque a su puerta',bg:'
 const CAT=`<svg viewBox="0 0 100 100"><path d="M18 30 L22 6 L42 22 Q50 20 58 22 L78 6 L82 30 Q92 44 90 60 Q86 90 50 92 Q14 90 10 60 Q8 44 18 30Z" fill="#2A2238"/><path d="M26 18 L28 9 L36 17Z M74 18 L72 9 L64 17Z" fill="#FF9FB8"/><path d="M50 46 Q34 50 30 66 Q30 84 50 86 Q70 84 70 66 Q66 50 50 46Z" fill="#fff"/><ellipse cx="35" cy="48" rx="8" ry="9" fill="#fff"/><ellipse cx="65" cy="48" rx="8" ry="9" fill="#fff"/><circle cx="36" cy="49" r="5" fill="#2A2238"/><circle cx="64" cy="49" r="5" fill="#2A2238"/><circle cx="38" cy="47" r="1.8" fill="#fff"/><circle cx="66" cy="47" r="1.8" fill="#fff"/><path d="M45 62 Q50 66 55 62 Q50 60 45 62Z" fill="#FF7A9C"/><path d="M50 65 V70 M50 70 Q45 75 41 72 M50 70 Q55 75 59 72" stroke="#2A2238" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 const PAL=['#FFB3C7','#FFD98A','#A8E6CF','#9AD0FF','#D3B8FF','#FFC39E','#C8E68A','#8EE3E0','#F7A8E0','#E6D2B5'];
 function gen(N,r,R){
- const solveCount=(reg,lim)=>{let cnt=0;const cu=new Array(N).fill(0),ru=new Array(N).fill(0);
-  (function bt(row,prev){if(cnt>=lim)return;if(row===N){cnt++;return}for(let c=0;c<N;c++){if(cu[c]||Math.abs(c-prev)<=1&&row>0)continue;const g=reg[row*N+c];if(ru[g])continue;cu[c]=ru[g]=1;bt(row+1,c);cu[c]=ru[g]=0}})(0,-9);return cnt};
- for(let att=0;att<3000;att++){
+ const solve=(reg,lim)=>{const out=[];const cu=new Array(N).fill(0),ru=new Array(N).fill(0),cur=[];
+  (function bt(row,prev){if(out.length>=lim)return;if(row===N){out.push(cur.slice());return}for(let c=0;c<N;c++){if(cu[c]||row&&Math.abs(c-prev)<=1)continue;const g=reg[row*N+c];if(ru[g])continue;cu[c]=ru[g]=1;cur.push(c);bt(row+1,c);cur.pop();cu[c]=ru[g]=0}})(0,-9);return out};
+ const nb=i=>{const x=i%N,y=(i/N)|0,o=[];if(x)o.push(i-1);if(x<N-1)o.push(i+1);if(y)o.push(i-N);if(y<N-1)o.push(i+N);return o};
+ const connected=(reg,g,skip)=>{const cells=[];reg.forEach((v,i)=>{if(v===g&&i!==skip)cells.push(i)});if(!cells.length)return false;const seen=new Set([cells[0]]),q=[cells[0]];while(q.length){const i=q.pop();for(const j of nb(i))if(j!==skip&&reg[j]===g&&!seen.has(j)){seen.add(j);q.push(j)}}return seen.size===cells.length};
+ for(let att=0;att<200;att++){
   const perm=[],used=new Array(N).fill(0);
   (function bt(row){if(row===N)return true;for(const c of R.shuffle(r,[...Array(N).keys()])){if(used[c]||row&&Math.abs(perm[row-1]-c)<=1)continue;perm[row]=c;used[c]=1;if(bt(row+1))return true;used[c]=0}return false})(0);
   const reg=new Array(N*N).fill(-1);perm.forEach((c,row)=>reg[row*N+c]=row);
-  let left=N*N-N;const nb=i=>{const x=i%N,y=(i/N)|0,o=[];if(x)o.push(i-1);if(x<N-1)o.push(i+1);if(y)o.push(i-N);if(y<N-1)o.push(i+N);return o};
-  const weight=Array.from({length:N},()=>.3+r()*1.7);
-  while(left>0){const g=(()=>{let s=weight.reduce((a,b)=>a+b),x=r()*s;for(let i=0;i<N;i++){x-=weight[i];if(x<=0)return i}return N-1})();
-   const fr=[];reg.forEach((v,i)=>{if(v===g)nb(i).forEach(j=>{if(reg[j]<0)fr.push(j)})});if(!fr.length){weight[g]=0.0001;if(weight.every(w=>w<.001))break;continue}
-   reg[R.pick(r,fr)]=g;left--}
+  const catCell=new Set(perm.map((c,row)=>row*N+c));
+  let left=N*N-N;const weight=Array.from({length:N},()=>.3+r()*1.7);
+  while(left>0){let s=weight.reduce((a,b)=>a+b),x=r()*s,g=N-1;for(let i=0;i<N;i++){x-=weight[i];if(x<=0){g=i;break}}
+   const fr=[];reg.forEach((v,i)=>{if(v===g)nb(i).forEach(j=>{if(reg[j]<0)fr.push(j)})});if(!fr.length){weight[g]=1e-4;if(weight.every(w=>w<.001))break;continue}reg[R.pick(r,fr)]=g;left--}
   if(left>0)continue;
-  if(solveCount(reg,2)===1)return{reg,sol:perm}}
+  // reparación: rompe las soluciones alternativas moviendo casillas entre zonas
+  let ok=false;
+  for(let it=0;it<N*12;it++){const sols=solve(reg,2);if(sols.length===1){ok=true;break}
+   const alt=sols.find(s=>s.some((c,i)=>c!==perm[i]));if(!alt)break;
+   const cand=R.shuffle(r,alt.map((c,row)=>row*N+c).filter(i=>!catCell.has(i)));let moved=false;
+   for(const i of cand){const g0=reg[i];if(!connected(reg,g0,i))continue;const opts=R.shuffle(r,nb(i).map(j=>reg[j]).filter(g=>g!==g0));for(const g of opts){reg[i]=g;moved=true;break}if(moved)break}
+   if(!moved)break}
+  if(ok)return{reg,sol:perm}}
  return null}
-function sizeFor(l){return l<=3?5:l<=12?6:l<=35?7:8}
+function sizeFor(l){return l<=2?5:l<=6?6:l<=14?7:l<=30?8:l<=55?9:10}
 R.register({id:'michis',name:'Michis',tagline:'Un gato por color',bg:'linear-gradient(150deg,#B66DFF,#FF7FB0)',
  art:`<svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="14" fill="#FFD98A"/><path d="M6 50H50V94H20A14 14 0 0 1 6 80Z" fill="#A8E6CF"/><path d="M50 6H80A14 14 0 0 1 94 20V50H50Z" fill="#9AD0FF"/><g transform="translate(54 54) scale(.38)">${CAT.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><g transform="translate(10 10) scale(.36)">${CAT.replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><path d="M62 18l10 10M72 18 62 28M18 62l10 10M28 62l-10 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
  help:`<p>Coloca <b>un gato en cada zona de color</b>.</p><p>Solo puede haber <b>un gato por fila</b> y <b>uno por columna</b>, y <b>los gatos no se pueden tocar</b>, ni siquiera en diagonal.</p><p>Toca una casilla una vez para poner una <b>✕</b> (aquí no hay gato) y otra vez para poner un <b>gato</b>. Arrastra el dedo para poner varias ✕ seguidas.</p><p>Tienes <b>3 vidas</b>: si pones un gato donde no va, pierdes una.</p>`,
@@ -594,18 +618,19 @@ function gen(level,r,R){const k=colorsFor(level);for(let att=0;att<60;att++){con
  const t=[];for(let i=0;i<k;i++)t.push(Array(CAP).fill(i));return t.concat([[],[]])}
 R.register({id:'tubos',name:'Tubos',tagline:'Un color por tubo',bg:'linear-gradient(150deg,#11998E,#38EF7D)',
  art:`<svg viewBox="0 0 100 100">${[[14,['#FF4F6D','#3FA9F5','#FF4F6D','#FFC93C']],[40,['#3FA9F5','#FFC93C','#3FA9F5']],[66,['#FFC93C','#FF4F6D']]].map(([x,cs])=>`<g transform="translate(${x} 10)"><rect x="0" y="0" width="22" height="80" rx="11" fill="#ffffff30" stroke="#fff" stroke-width="3"/>${cs.map((c,i)=>`<rect x="3" y="${60-i*18}" width="16" height="${i?18:17}" ${i?'':'rx="8"'} fill="${c}"/>`).join('')}</g>`).join('')}</svg>`,
- help:`<p><b>Toca un tubo</b> para cogerlo y <b>toca otro</b> para echar el color de arriba.</p><p>Solo se puede echar encima del <b>mismo color</b> o en un <b>tubo vacío</b>, y cada tubo cabe 4.</p><p>Gana cuando cada tubo tenga <b>un solo color</b>. Puedes deshacer y, si te atascas, añadir un tubo extra.</p>`,
+ help:`<p><b>Toca un tubo</b> para cogerlo y <b>toca otro</b> para echar el color de arriba.</p><p>Solo se puede echar encima del <b>mismo color</b> o en un <b>tubo vacío</b>, y cada tubo cabe 4.</p><p>Gana cuando cada tubo tenga <b>un solo color</b>. Puedes deshacer y, si te atascas, añadir un tubo extra.</p><p>A partir del nivel 20 hay <b>colores ocultos ?</b>: no sabes qué son hasta que quedan arriba del tubo.</p>`,
  mount(A){
-  const lvl=A.level;let tubes=gen(lvl,A.rng(lvl*48271+7),A);let hist=[],sel=-1,done=false,extra=false,moves=0,anim=false;
+  const lvl=A.level;let tubes=gen(lvl,A.rng(lvl*48271+7),A);let hist=[],sel=-1,done=false,extra=false,moves=0,anim=false;const hr=A.rng(lvl*97+3);let hid=tubes.map(t=>t.map((c,k)=>lvl>=20&&k<t.length-1&&hr()<Math.min(.85,.4+lvl*.006)));
+  if(lvl>=20&&!A.store.get('tubos.news.hid')){A.store.set('tubos.news.hid',1);setTimeout(()=>A.toast('¡Nuevo! Colores ocultos ?: se descubren al quedar arriba'),800)}
   const box=document.createElement('div');box.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px 10px;padding:10px;width:100%;max-width:560px';A.stage.innerHTML='';A.stage.appendChild(box);
   const info=()=>A.setInfo(`<span class="chip">🧪 ${moves} movimientos</span>`);info();
   let tw=44,th=170;
   function dims(){const n=tubes.length,perRow=n<=6?n:Math.ceil(n/2);tw=Math.floor(Math.min(60,(A.stage.clientWidth-30)/perRow-12));th=Math.floor(Math.min(tw*4,(A.stage.clientHeight-60)/(n<=6?1:2)-30))}
   function draw(){dims();box.innerHTML=tubes.map((t,i)=>{const seg=(th-tw*.35)/CAP;
-    const full=t.length===CAP&&t.every(c=>c===t[0]);
+    const full=t.length===CAP&&t.every(c=>c===t[0])&&!(hid[i]||[]).some(Boolean);
     return`<button class="tube" data-t="${i}" style="position:relative;width:${tw}px;height:${th}px;transition:transform .2s cubic-bezier(.2,1.4,.4,1);transform:${sel===i?'translateY(-22px)':'none'}">
      <div style="position:absolute;inset:0;border-radius:${tw*.18}px ${tw*.18}px ${tw/2}px ${tw/2}px;border:3px solid #ffffffcc;background:#ffffff14;overflow:hidden;box-shadow:inset 6px 0 10px #ffffff22${full?',0 0 18px '+CL[t[0]]:''}">
-      ${t.map((c,k)=>`<div style="position:absolute;left:0;right:0;bottom:${k===0?0:tw*.35+k*seg}px;height:${k===0?tw*.35+seg:seg+1}px;background:linear-gradient(90deg,${CL[c]},${CL[c]}dd 60%,${CL[c]});${k===t.length-1?'border-top:3px solid #ffffff55':''}"></div>`).join('')}
+      ${t.map((c,k)=>hid[i]&&hid[i][k]?`<div style="position:absolute;left:0;right:0;bottom:${k===0?0:tw*.35+k*seg}px;height:${k===0?tw*.35+seg:seg+1}px;background:#4A4470;border-top:2px solid #ffffff22;display:grid;place-items:center;color:#ffffff90;font-weight:700;font-size:${tw*.4}px">?</div>`:`<div style="position:absolute;left:0;right:0;bottom:${k===0?0:tw*.35+k*seg}px;height:${k===0?tw*.35+seg:seg+1}px;background:linear-gradient(90deg,${CL[c]},${CL[c]}dd 60%,${CL[c]});${k===t.length-1?'border-top:3px solid #ffffff55':''}"></div>`).join('')}
      </div>${full?`<div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:${tw*.7}px;height:10px;border-radius:5px;background:#fff;animation:pop .4s"></div>`:''}</button>`}).join('')}
   draw();addEventListener('resize',draw);
   function topRun(t){if(!t.length)return 0;const c=t[t.length-1];let n=1;for(let i=t.length-2;i>=0&&t[i]===c;i--)n++;return n}
@@ -617,7 +642,7 @@ R.register({id:'tubos',name:'Tubos',tagline:'Un color por tubo',bg:'linear-gradi
    const col=tubes[a][tubes[a].length-1];
    const stream=document.createElement('div');stream.style.cssText=`position:fixed;left:${rb.left+tw/2-3}px;top:${rb.top-th*.2}px;width:6px;height:0;background:${CL[col]};border-radius:3px;z-index:4;transition:height .2s`;
    setTimeout(()=>{document.body.appendChild(stream);requestAnimationFrame(()=>stream.style.height=(th*.25)+'px');A.sfx.slide();setTimeout(A.sfx.pop,120)},330);
-   setTimeout(()=>{hist.push(tubes.map(t=>t.slice()));const mv=Math.min(topRun(tubes[a]),CAP-tubes[b].length);for(let i=0;i<mv;i++)tubes[b].push(tubes[a].pop());moves++;info();sel=-1;draw()},430);
+   setTimeout(()=>{hist.push({t:tubes.map(t=>t.slice()),h:hid.map(x=>x.slice())});const mv=Math.min(topRun(tubes[a]),CAP-tubes[b].length);for(let i=0;i<mv;i++){tubes[b].push(tubes[a].pop());hid[a].pop();hid[b].push(false)}if(hid[a].length)hid[a][hid[a].length-1]=false;moves++;info();sel=-1;draw()},430);
    an.onfinish=()=>{stream.remove();anim=false;ea.style.zIndex='';check()}}
   function check(){if(tubes.every(t=>!t.length||(t.length===CAP&&t.every(c=>c===t[0])))){done=true;A.win(extra?2:moves<=colorsFor(lvl)*3.2?3:2,`Ordenado en ${moves} movimientos`);return}
    // ¿queda algún movimiento?
@@ -629,8 +654,8 @@ R.register({id:'tubos',name:'Tubos',tagline:'Un color por tubo',bg:'linear-gradi
    if(canPour(sel,i)){pour(sel,i)}else{A.sfx.bad();el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),350);if(tubes[i].length){sel=i;draw()}}});
   A.tools.innerHTML=`<button class="tb" data-t="undo">${A.IC.undo}Deshacer</button><button class="tb" data-t="extra">＋ Tubo <span class="n">1</span></button>`;
   A.tools.onclick=e=>{const b=e.target.closest('[data-t]');if(!b||done||anim)return;
-   if(b.dataset.t==='undo'){const h=hist.pop();if(!h){A.toast('Nada que deshacer');return}tubes=h;sel=-1;moves=Math.max(0,moves-1);info();draw();A.sfx.tap()}
-   if(b.dataset.t==='extra'){if(extra){A.toast('Ya has añadido el tubo extra');return}extra=true;hist.push(tubes.map(t=>t.slice()));tubes.push([]);b.style.opacity=.5;b.querySelector('.n').textContent='0';draw();A.sfx.place()}};
+   if(b.dataset.t==='undo'){const h=hist.pop();if(!h){A.toast('Nada que deshacer');return}tubes=h.t;hid=h.h;sel=-1;moves=Math.max(0,moves-1);info();draw();A.sfx.tap()}
+   if(b.dataset.t==='extra'){if(extra){A.toast('Ya has añadido el tubo extra');return}extra=true;hist.push({t:tubes.map(t=>t.slice()),h:hid.map(x=>x.slice())});tubes.push([]);hid.push([]);b.style.opacity=.5;b.querySelector('.n').textContent='0';draw();A.sfx.place()}};
   return{destroy(){removeEventListener('resize',draw)}}}});
 })();
 
@@ -646,7 +671,7 @@ function screwPos(p,s){const{ux,uy}=geom(p);const off=s.t*(p.len/2-PW/2);return{
 function inside(p,x,y,m=10){const{ux,uy}=geom(p);const dx=x-p.cx,dy=y-p.cy;const lx=dx*ux+dy*uy,ly=-dx*uy+dy*ux;return Math.abs(lx)<=p.len/2+m-PW/2+PW/2&&Math.abs(ly)<=PW/2+m&&(Math.abs(lx)<=p.len/2-PW/2||Math.hypot(Math.abs(lx)-(p.len/2-PW/2),ly)<=PW/2+m)}
 function covered(planks,i,x,y){for(let j=i+1;j<planks.length;j++){const q=planks[j];if(!q.gone&&inside(q,x,y,8))return true}return false}
 function gen(level,r,R){
- let nPl=Math.min(10,3+Math.floor(level*.5)),ncol=Math.min(8,3+Math.floor(level/4));
+ let nPl=Math.min(12,3+Math.floor(level*.45)),ncol=Math.min(8,3+Math.floor(level/4));
  for(let att=0;att<600;att++){
   if(att&&att%80===0&&nPl>3)nPl--;
   const planks=[];
@@ -662,7 +687,7 @@ function gen(level,r,R){
   const pts=[];planks.forEach((p,i)=>p.screws.forEach(s=>{const q=screwPos(p,s);s.x=q.x;s.y=q.y;s.pl=i;pts.push(s)}));
   if(pts.some((a,i)=>pts.some((b,j)=>j>i&&Math.hypot(a.x-b.x,a.y-b.y)<27)))continue;
   // que haya algo tapado (si no, no tiene gracia)
-  if(level>2&&pts.filter(s=>covered(planks,s.pl,s.x,s.y)).length<Math.min(pts.length*.2,4))continue;
+  if(level>2&&pts.filter(s=>covered(planks,s.pl,s.x,s.y)).length<Math.min(pts.length*.35,3+level/6)&&att<300)continue;
   // orden de retirada posible
   const sim=planks.map(p=>({...p,left:p.screws.length,gone:false}));const order=[];const rem=new Set(pts);
   while(rem.size){const av=[...rem].filter(s=>!covered(sim,s.pl,s.x,s.y));const s=av[Math.floor(r()*av.length)];rem.delete(s);order.push(s);if(--sim[s.pl].left===0)sim[s.pl].gone=true}
