@@ -494,22 +494,22 @@ R.register({id:'michis',name:'Michis',tagline:'Un gato por color',bg:'linear-gra
   function drawInfo(){A.setInfo(`<span class="chip">${'❤️'.repeat(st.hearts)}${'<span style="opacity:.25">❤️</span>'.repeat(3-st.hearts)}</span><span class="chip" style="font-variant-numeric:tabular-nums">${fmt(st.t)}</span>`)}
   const board=document.createElement('div');
   const sz=()=>Math.min(A.stage.clientWidth-24,A.stage.clientHeight-24,560);
-  board.style.cssText=`display:grid;grid-template-columns:repeat(${N},1fr);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0007;border:3px solid #2A2238;background:#2A2238;touch-action:none`;
+  board.style.cssText=`display:grid;grid-template-columns:repeat(${N},minmax(0,1fr));grid-template-rows:repeat(${N},minmax(0,1fr));border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0007;border:3px solid #2A2238;background:#2A2238;touch-action:none`;
   const resize=()=>{const s=sz();board.style.width=board.style.height=s+'px'};
   const cells=[];
   for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0,g=pz.reg[i];const c=document.createElement('div');
    const bw=(a,b)=>a===b?'.5px':'3px';const R_=x<N-1?pz.reg[i+1]:-1,B=y<N-1?pz.reg[i+N]:-1,L=x?pz.reg[i-1]:-1,T=y?pz.reg[i-N]:-1;
-   c.style.cssText=`background:${PAL[g%PAL.length]};position:relative;display:grid;place-items:center;border-style:solid;border-color:#2A2238;border-width:${y?bw(T,g):'0'} ${x<N-1?bw(R_,g):'0'} ${y<N-1?bw(B,g):'0'} ${x?bw(L,g):'0'};cursor:pointer`;
+   c.style.cssText=`background:${PAL[g%PAL.length]};position:relative;overflow:hidden;min-width:0;min-height:0;border-style:solid;border-color:#2A2238;border-width:${y?bw(T,g):'0'} ${x<N-1?bw(R_,g):'0'} ${y<N-1?bw(B,g):'0'} ${x?bw(L,g):'0'};cursor:pointer`;
    c.dataset.i=i;cells.push(c);board.appendChild(c)}
   A.stage.innerHTML='';A.stage.appendChild(board);resize();addEventListener('resize',resize);
-  const cellHTML=(m,i)=>m===1?`<svg viewBox="0 0 10 10" style="width:38%;height:38%;opacity:.55"><path d="M2 2l6 6M8 2 2 8" stroke="#2A2238" stroke-width="1.6" stroke-linecap="round"/></svg>`:m===2?`<div style="width:82%;height:82%;animation:pop .35s cubic-bezier(.2,1.6,.4,1)">${CAT}</div>`:'';
+  const cellHTML=(m,i)=>m===1?`<svg viewBox="0 0 10 10" style="position:absolute;left:31%;top:31%;width:38%;height:38%;opacity:.55;pointer-events:none"><path d="M2 2l6 6M8 2 2 8" stroke="#2A2238" stroke-width="1.6" stroke-linecap="round"/></svg>`:m===2?`<div style="position:absolute;left:9%;top:9%;width:82%;height:82%;pointer-events:none;animation:pop .35s cubic-bezier(.2,1.6,.4,1)">${CAT}</div>`:'';
   function draw(i){cells[i].innerHTML=cellHTML(st.marks[i],i)}
   cells.forEach((c,i)=>draw(i));drawInfo();
   const nbr8=i=>{const x=i%N,y=(i/N)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N)o.push(Y*N+X)}return o};
   function autoX(i){const x=i%N,y=(i/N)|0,g=pz.reg[i];for(let j=0;j<N*N;j++){if(j===i||st.marks[j])continue;if(j%N===x||((j/N)|0)===y||pz.reg[j]===g||nbr8(i).includes(j)){st.marks[j]=1;draw(j)}}}
   function check(){const cats=st.marks.filter(m=>m===2).length;if(cats===N){st.done=true;clearInterval(timer);A.store.set(key,null);const pen=st.mistakes+st.hints;A.win(pen===0?3:pen<=1?2:1,`Resuelto en ${fmt(st.t)}${st.mistakes?' · '+st.mistakes+' fallo'+(st.mistakes>1?'s':''):''}`)}}
   function placeCat(i){const ok=pz.sol[(i/N)|0]===i%N;if(ok){st.marks[i]=2;draw(i);A.sfx.place();A.vibe(15);if(st.auto)autoX(i);save();check();return}
-   st.hearts--;st.mistakes++;A.sfx.bad();A.vibe(60);cells[i].innerHTML=`<div style="width:82%;height:82%;filter:hue-rotate(-40deg) saturate(3)">${CAT}</div>`;cells[i].classList.add('shake');board.classList.add('shake');
+   st.hearts--;st.mistakes++;A.sfx.bad();A.vibe(60);cells[i].innerHTML=`<div style="position:absolute;left:9%;top:9%;width:82%;height:82%;pointer-events:none;filter:hue-rotate(-40deg) saturate(3)">${CAT}</div>`;cells[i].classList.add('shake');board.classList.add('shake');
    setTimeout(()=>{cells[i].classList.remove('shake');board.classList.remove('shake');st.marks[i]=1;draw(i);save()},450);drawInfo();
    if(st.hearts<=0){st.done=true;clearInterval(timer);A.store.set(key,null);A.lose('Te has quedado sin vidas. ¡Los gatos son exigentes!')}}
   /* toque y arrastre */
