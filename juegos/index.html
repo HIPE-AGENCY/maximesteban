@@ -345,22 +345,26 @@ function gen(level,r,R){
    const sv=slots[r()<.55?0:Math.floor(r()*slots.length)];const col=sv.col;queue.push(col);const first=slots.find(s=>s.col===col&&s.left>0);first.left--;for(let i=slots.length-1;i>=0;i--)if(slots[i].left===0)slots.splice(i,1)}
   return{W,H,vs,queue}}
  return null}
-function carSVG(v,s){const h=v.dir==='L'||v.dir==='R';const L=v.len*s,T=s;const w=h?L:T,ht=h?T:L;const c=COLS[v.col];const rot={R:0,D:90,L:180,U:270}[v.dir];
- // se dibuja mirando a la derecha y se gira
- const LL=v.len*100,bus=v.len===3;
- const body=`<svg viewBox="0 0 ${LL} 100" width="${L}" height="${T}" style="position:absolute;left:${(w-L)/2}px;top:${(ht-T)/2}px;transform:rotate(${rot}deg);overflow:visible">
-  <rect x="6" y="12" width="${LL-12}" height="76" rx="${bus?18:26}" fill="#0005" transform="translate(0 6)"/>
-  <rect x="6" y="12" width="${LL-12}" height="76" rx="${bus?18:26}" fill="${c}"/>
-  <rect x="6" y="12" width="${LL-12}" height="76" rx="${bus?18:26}" fill="url(#shine)" opacity=".5"/>
-  ${bus?`<rect x="${LL-70}" y="22" width="44" height="56" rx="10" fill="#1B1535" opacity=".75"/>${[0,1,2,3].map(i=>`<rect x="${26+i*46}" y="22" width="34" height="14" rx="5" fill="#fff" opacity=".7"/><rect x="${26+i*46}" y="64" width="34" height="14" rx="5" fill="#fff" opacity=".7"/>`).join('')}`
-   :`<rect x="${LL-82}" y="22" width="34" height="56" rx="10" fill="#1B1535" opacity=".75"/><rect x="34" y="24" width="${LL-130}" height="52" rx="10" fill="#fff" opacity=".35"/><rect x="18" y="26" width="12" height="48" rx="6" fill="#1B1535" opacity=".5"/>`}
-  <circle cx="${LL-14}" cy="24" r="6" fill="#FFF6C9"/><circle cx="${LL-14}" cy="76" r="6" fill="#FFF6C9"/>
-  <path d="M${LL/2-14} 50h24m-10-12 12 12-12 12" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/></svg>`;
- return{w,ht,html:body}}
+function carSVG(v,s){const h=v.dir==='L'||v.dir==='R';const L=v.len*s,T=s;const w=h?L:T,ht=h?T:L;const c=COLS[v.col];const LL=v.len*100,bus=v.len===3,cap=CAP[v.len];
+ // se dibuja mirando a la derecha dentro de un lienzo LLx100 y se gira dentro del propio SVG
+ const tr={R:'',L:`rotate(180 ${LL/2} 50)`,D:`translate(100 0) rotate(90)`,U:`translate(0 ${LL}) rotate(-90)`}[v.dir];
+ const vb=h?`0 0 ${LL} 100`:`0 0 100 ${LL}`;
+ const body=`<svg viewBox="${vb}" width="${w}" height="${ht}" style="position:absolute;left:0;top:0;display:block"><g transform="${tr}">
+  <rect x="9" y="14" width="${LL-18}" height="76" rx="${bus?18:24}" fill="#0004"/>
+  <rect x="9" y="10" width="${LL-18}" height="76" rx="${bus?18:24}" fill="${c}"/>
+  <rect x="9" y="10" width="${LL-18}" height="34" rx="${bus?18:24}" fill="#ffffff35"/>
+  ${bus?`<rect x="${LL-66}" y="20" width="40" height="56" rx="10" fill="#1B1535" opacity=".7"/>`:`<rect x="${LL-76}" y="20" width="30" height="56" rx="10" fill="#1B1535" opacity=".7"/><rect x="18" y="24" width="10" height="48" rx="5" fill="#1B1535" opacity=".45"/>`}
+  <circle cx="${LL-16}" cy="22" r="5" fill="#FFF6C9"/><circle cx="${LL-16}" cy="74" r="5" fill="#FFF6C9"/>
+  <path d="M${LL*.46} 48h22m-9-11 11 11-11 11" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></svg>`;
+ // número de plazas, siempre derecho y legible
+ const f=bus?.2:.24;const bx=h?(v.dir==='R'?L*f:L*(1-f)):T/2,by=h?T/2:(v.dir==='D'?L*f:L*(1-f));
+ const badge=`<div style="position:absolute;left:${bx-s*.2}px;top:${by-s*.2}px;width:${s*.4}px;height:${s*.4}px;border-radius:50%;background:#fff;color:#1B1535;font-weight:700;font-size:${s*.26}px;display:grid;place-items:center;box-shadow:0 2px 4px #0005;line-height:1">${cap}</div>`;
+ return{w,ht,html:body+badge}}
 const PERSON=c=>`<svg viewBox="0 0 20 30" style="width:100%;height:100%"><circle cx="10" cy="7" r="5.5" fill="${c}"/><path d="M3 29V19a7 7 0 0 1 14 0v10z" fill="${c}"/><circle cx="8" cy="6" r="1.6" fill="#fff" opacity=".6"/></svg>`;
 R.register({id:'atasco',name:'Atasco',tagline:'Saca los coches y sube a todos',bg:'linear-gradient(150deg,#FF9A3D,#FFD23F)',
  art:`<svg viewBox="0 0 100 100"><rect x="8" y="10" width="84" height="56" rx="12" fill="#3A3360"/><rect x="16" y="18" width="36" height="16" rx="6" fill="#FF4F6D"/><rect x="58" y="18" width="16" height="38" rx="6" fill="#3FA9F5"/><rect x="16" y="40" width="36" height="16" rx="6" fill="#3DD68C"/><path d="M26 26h14m-5-5 5 5-5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<g transform="translate(${14+i*15} 72)"><circle cx="5" cy="4" r="4" fill="${['#FF4F6D','#FF4F6D','#3DD68C','#3FA9F5','#FF4F6D'][i]}"/><path d="M0 22v-8a5 5 0 0 1 10 0v8z" fill="${['#FF4F6D','#FF4F6D','#3DD68C','#3FA9F5','#FF4F6D'][i]}"/></g>`).join('')}</svg>`,
- help:`<p>Hay una <b>fila de viajeros</b> de colores esperando y un <b>parking</b> lleno de coches y autobuses.</p><p><b>Toca un vehículo</b> para que salga en la dirección de su flecha. Solo sale si no tiene nada delante. Al salir, aparca en una de las <b>5 plazas de la parada</b>.</p><p>Los viajeros que están en el <b>andén</b> suben solos a cualquier vehículo de su color; la fila avanza. Cuando un vehículo se llena, se va y deja la plaza libre. Los coches llevan 4 y los autobuses 6.</p><p>Si se llenan las plazas y nadie puede subir, pierdes. Piensa qué color va a hacer falta.</p>`,
+ help:`<p>Hay una <b>fila de viajeros</b> de colores esperando y un <b>parking</b> lleno de coches y autobuses.</p><p><b>Toca un vehículo</b> para que salga en la dirección de su flecha. Solo sale si no tiene nada delante. Al salir, aparca en una de las <b>5 plazas de la parada</b>.</p><p>Los viajeros que están en el <b>andén</b> suben solos a cualquier vehículo de su color; la fila avanza. Cuando un vehículo se llena, se va y deja la plaza libre. El número blanco de cada vehículo dice <b>cuántos viajeros caben</b>: los coches llevan 4 y los autobuses 6.</p><p>Si se llenan las plazas y nadie puede subir, pierdes. Piensa qué color va a hacer falta.</p>`,
  mount(A){
   const lvl=A.level;let pz=null;for(let k=0;k<4&&!pz;k++)pz=gen(lvl,A.rng(lvl*65537+k*29+3),A);
   const{W,H}=pz;const vs=pz.vs.map(v=>Object.assign({},v));const queue=pz.queue.slice();const total=queue.length;
@@ -375,7 +379,7 @@ R.register({id:'atasco',name:'Atasco',tagline:'Saca los coches y sube a todos',b
   const info=()=>A.setInfo(`<span class="chip">🧍 ${queue.length}</span>`);info();
   function layout(){const aw=A.stage.clientWidth-16,ah=A.stage.clientHeight-(ZONE?240:200);s=Math.floor(Math.min(aw/W,ah/H,70));lot.style.width=W*s+'px';lot.style.height=H*s+'px';
    lot.style.background=`#3A3360`;lot.style.borderRadius=s*.25+'px';lot.style.boxShadow='inset 0 0 0 3px #4A4280,0 14px 30px #0006';lot.style.backgroundImage=`linear-gradient(#ffffff0c 2px,transparent 2px),linear-gradient(90deg,#ffffff0c 2px,transparent 2px)`;lot.style.backgroundSize=`${s}px ${s}px`;
-   lot.innerHTML='';vs.forEach(v=>{if(v.gone)return;const c=carSVG(v,s);const el=document.createElement('div');el.className='veh';el.dataset.id=v.id;el.style.cssText=`position:absolute;left:${v.x*s}px;top:${v.y*s}px;width:${c.w}px;height:${c.ht}px;transition:transform .25s cubic-bezier(.3,.7,.3,1),opacity .25s;cursor:pointer`;el.innerHTML=c.html;v.el=el;lot.appendChild(el)});drawBays();drawQueue()}
+   lot.innerHTML='';vs.forEach(v=>{if(v.gone)return;const c=carSVG(v,s);const el=document.createElement('div');el.className='veh';el.dataset.id=v.id;el.style.cssText=`position:absolute;left:${v.x*s}px;top:${v.y*s}px;width:${c.w}px;height:${c.ht}px;overflow:hidden;transition:transform .25s cubic-bezier(.3,.7,.3,1),opacity .25s;cursor:pointer`;el.innerHTML=c.html;v.el=el;lot.appendChild(el)});drawBays();drawQueue()}
   function drawBays(){const bw=Math.min(66,(A.stage.clientWidth-20)/S-6);bays.innerHTML=Array.from({length:S},(_,i)=>{const sl=slots[i];if(!sl)return`<div style="width:${bw}px;height:${bw*1.25}px;border-radius:14px;border:2px dashed #ffffff30;display:grid;place-items:center;color:#ffffff40;font-weight:700">P</div>`;
     const cap=CAP[sl.v.len];return`<div class="bay" style="width:${bw}px;height:${bw*1.25}px;border-radius:14px;background:${COLS[sl.v.col]};box-shadow:0 5px 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;animation:pop .3s cubic-bezier(.2,1.5,.4,1);${sl.leaving?'transform:translateY(-30px);opacity:0;transition:all .35s':''}"><b style="font-size:.9em;color:#fff;text-shadow:0 1px 2px #0005">${sl.filled}/${cap}</b><div style="display:grid;grid-template-columns:repeat(${cap>4?3:2},1fr);gap:3px">${Array.from({length:cap},(_,k)=>`<i style="width:9px;height:9px;border-radius:50%;background:${k<sl.filled?'#fff':'#0003'}"></i>`).join('')}</div></div>`}).join('')}
   function drawQueue(){const W_=A.stage.clientWidth-24,pw=Math.min(30,W_/(ZONE+1.5)),sw=Math.min(20,W_/18);const rest=queue.slice(ZONE,ZONE+32);
