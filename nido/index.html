@@ -398,7 +398,7 @@ function Supa(C){
   async invite(name){const j=await call('nido-admin',{action:'invite',name});return location.origin+location.pathname+'#k='+j.token},
   async relink(id){const j=await call('nido-admin',{action:'relink',member_id:id});return location.origin+location.pathname+'#k='+j.token},
   async removeMember(id){await call('nido-admin',{action:'remove',member_id:id})},
-  subscribe(h){H=h;sb.channel('nido-db')
+  subscribe(h){H=h;const ch=S._ch=sb.channel('nido-db')
    .on('postgres_changes',{event:'INSERT',schema:'public',table:'nido_messages'},p=>H.onMessage&&H.onMessage(p.new))
    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'nido_messages'},p=>H.onMsgUpdate&&H.onMsgUpdate(p.new))
    .on('postgres_changes',{event:'*',schema:'public',table:'nido_reactions'},async p=>{const r=p.new&&p.new.message_id?p.new:p.old;if(!r||!r.message_id)return;const all=ok(await sb.from('nido_reactions').select('*').eq('message_id',r.message_id));H.onReactRows&&H.onReactRows(r.message_id,all)})
@@ -407,7 +407,11 @@ function Supa(C){
    .on('postgres_changes',{event:'DELETE',schema:'public',table:'nido_chat_members'},()=>H.onChats&&H.onChats())
    .on('postgres_changes',{event:'*',schema:'public',table:'nido_members'},()=>H.onMembers&&H.onMembers())
    .on('postgres_changes',{event:'*',schema:'public',table:'nido_album_photos'},()=>H.onAlbums&&H.onAlbums())
-   .subscribe(status=>{if(status==='SUBSCRIBED'){if(S._wasDown)H.onResync&&H.onResync();S._wasDown=false;H.onLive&&H.onLive(true)}if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){S._wasDown=true;H.onLive&&H.onLive(false);clearTimeout(S._rt);S._rt=setTimeout(()=>{try{sb.removeAllChannels()}catch(e){}typingCh={};S.subscribe(H)},3000)}})},
+   .subscribe(status=>{if(ch!==S._ch)return;
+     /* Supabase reconecta solo el WebSocket; aquí solo recuperamos lo perdido y, si tarda mucho, avisamos */
+     if(status==='SUBSCRIBED'){clearTimeout(S._downT);clearTimeout(S._rt);if(S._wasDown){S._wasDown=false;H.onResync&&H.onResync()}H.onLive&&H.onLive(true);return}
+     if(!S._wasDown){S._wasDown=true;clearTimeout(S._downT);S._downT=setTimeout(()=>{if(S._wasDown&&!document.hidden)H.onLive&&H.onLive(false)},10000)}
+     if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){clearTimeout(S._rt);S._rt=setTimeout(()=>{if(!S._wasDown||ch!==S._ch)return;S._ch=null;Promise.resolve(sb.removeChannel(ch)).catch(()=>{}).finally(()=>{S.subscribe(H)})},15000)}})},
   async since(cid,iso){return ok(await sb.from('nido_messages').select('*').eq('chat_id',cid).gt('created_at',iso).order('created_at'))},
   watchTyping(cid){if(typingCh[cid])return;typingCh[cid]=sb.channel('typing-'+cid).on('broadcast',{event:'t'},p=>{if(p.payload.m!==me.id)H.onTyping&&H.onTyping(cid,p.payload.m)}).subscribe()},
   typing(cid){const c=typingCh[cid];if(c)c.send({type:'broadcast',event:'t',payload:{m:me.id}})},
@@ -450,7 +454,12 @@ async function installApp(){
   +step(key?2:1,'Toca el botón <b>Compartir</b> '+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;vertical-align:-4px;color:var(--blue)"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>'+' (abajo en el centro, o arriba a la derecha en iPad).')
   +step(key?3:2,'Baja y elige <b>"Añadir a pantalla de inicio"</b>. Luego pulsa <b>Añadir</b>.')
   +step(key?4:3,'Abre <b>Nido</b> desde su icono nuevo'+(key?' y pulsa <b>"Pegar mi enlace y entrar"</b>.':'.'))}
- else html+=step(1,'Abre el menú del navegador (<b>⋮</b> arriba a la derecha).')+step(2,'Elige <b>"Instalar aplicación"</b> o <b>"Añadir a pantalla de inicio"</b>.')+step(3,'Abre <b>Nido</b> desde su icono.');
+ else{const ua=navigator.userAgent;const andr=/Android/i.test(ua);const inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua);const sams=/SamsungBrowser/i.test(ua);const ff=/Firefox/i.test(ua);
+  if(andr&&inApp)html+='<p class="cardx sm"><b>Estás dentro de otra app</b> (WhatsApp, Instagram…) y desde aquí no se puede instalar.</p>'+step(1,'Toca el menú <b>⋮</b> de arriba a la derecha.')+step(2,'Elige <b>"Abrir en Chrome"</b> (o "Abrir en el navegador").')+step(3,'En Chrome, vuelve a pulsar <b>Instalar</b> en Nido.');
+  else if(sams)html+=step(1,'Toca el menú <b>≡</b> abajo a la derecha.')+step(2,'Elige <b>"Añadir página a"</b> → <b>"Pantalla de inicio"</b>.')+step(3,'Abre <b>Nido</b> desde su icono.');
+  else if(ff)html+=step(1,'Toca el menú <b>⋮</b>.')+step(2,'Elige <b>"Instalar"</b> o <b>"Añadir a pantalla de inicio"</b>.')+step(3,'Abre <b>Nido</b> desde su icono.');
+  else if(andr)html+=step(1,'Toca el menú <b>⋮</b> arriba a la derecha de Chrome.')+step(2,'Elige <b>"Instalar aplicación"</b> o <b>"Añadir a pantalla de inicio"</b> → <b>Instalar</b>.')+step(3,'Si no aparece, recarga la página, espera unos segundos y vuelve a mirar el menú.')+step(4,'Abre <b>Nido</b> desde su icono.');
+  else html+=step(1,'En Chrome o Edge, pulsa el icono de instalar en la barra de direcciones (una pantalla con una flecha) o el menú <b>⋮</b> → <b>"Instalar Nido"</b>.')+step(2,'Abre <b>Nido</b> desde su icono.')}
  html+='<button class="btn ghost wide" data-s="ok" style="margin-top:8px">Entendido</button>';
  sheet(html,k=>{if(k==='ok')closeSheet();if(k==='key')navigator.clipboard?.writeText(location.origin+location.pathname+'#k='+key).then(()=>toast('Llave copiada'),()=>toast('No se pudo copiar'))})}
 async function boot(){
@@ -698,7 +707,7 @@ const handlers={
  onChats(){renderList()},onMembers(){refreshMembers().then(()=>{if(st.tab==='fam')renderList()})},onAlbums(){if(st.tab==='albums')renderList();if(st.album)renderAlbum()},
  onTyping(cid,who){st.typing[cid]={who,t:Date.now()};setSub();setTimeout(setSub,4200)},
  onResync(){resync()},
- onLive(on){document.body.classList.toggle('offline',!on)}};
+ onLive(on){document.body.classList.toggle('offline',!on&&!document.hidden)}};
 /* recuperar lo perdido al volver (pantalla bloqueada, sin cobertura) */
 let lastSync=0;
 async function resync(){if(store.demo||Date.now()-lastSync<1500)return;lastSync=Date.now();try{if(st.chat&&store.since){const real=st.msgs.filter(m=>!m._sending);const last=real.length?real[real.length-1].created_at:new Date(0).toISOString();const nw=await store.since(st.chat,last);nw.forEach(m=>handlers.onMessage(m));if(nw.length)store.markRead(st.chat)}if(st.tab==='chats')renderList()}catch(e){}}
