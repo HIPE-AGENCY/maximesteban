@@ -357,7 +357,7 @@ function Demo(){
 /* ================= almacenamiento: Supabase ================= */
 function Supa(C){
  const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'nido-auth'}});
- let me=null,H={},urlCache=new Map(),typingCh={};
+ let me=null,H={},typingCh={};const urlCache=new Map(Object.entries((()=>{try{return JSON.parse(localStorage.getItem('nido.urls')||'{}')}catch(e){return{}}})()));let urlT=0;const saveUrls=()=>{clearTimeout(urlT);urlT=setTimeout(()=>{try{const o={};const now=Date.now();[...urlCache].slice(-400).forEach(([k,v])=>{if(v.exp>now)o[k]=v});localStorage.setItem('nido.urls',JSON.stringify(o))}catch(e){}},800)};
  const call=async(fn,body)=>{const{data}=await sb.auth.getSession();const r=await fetch(C.supabaseUrl+'/functions/v1/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseKey,Authorization:'Bearer '+(data.session?data.session.access_token:C.supabaseKey)},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j};
  const ok=r=>{if(r.error)throw r.error;return r.data};
  const S={demo:false,sb,
@@ -376,7 +376,7 @@ function Supa(C){
    if(ids.length){const[r,v]=await Promise.all([sb.from('nido_reactions').select('*').in('message_id',ids),sb.from('nido_votes').select('*').in('message_id',ids)]);(r.data||[]).forEach(x=>{(reacts[x.message_id]=reacts[x.message_id]||{})[x.member_id]=x.emoji});(v.data||[]).forEach(x=>{(votes[x.message_id]=votes[x.message_id]||{})[x.member_id]=x.choice})}
    return{msgs,reacts,votes}},
   async upload(blob,folder){const ext=(blob.type.split('/')[1]||'bin').split(';')[0].replace('mpeg','mp3');const path=`${folder||'x'}/${uid()}.${ext}`;ok(await sb.storage.from('nido').upload(path,blob,{contentType:blob.type,cacheControl:'31536000'}));return path},
-  async media(p){if(!p)return'';if(/^(blob:|data:|https?:)/.test(p))return p;const c=urlCache.get(p);if(c&&c.exp>Date.now())return c.url;const r=await sb.storage.from('nido').createSignedUrl(p,60*60*24*7);if(r.error)return'';urlCache.set(p,{url:r.data.signedUrl,exp:Date.now()+6*864e5});return r.data.signedUrl},
+  async media(p){if(!p)return'';if(/^(blob:|data:|https?:)/.test(p))return p;const c=urlCache.get(p);if(c&&c.exp>Date.now())return c.url;const r=await sb.storage.from('nido').createSignedUrl(p,60*60*24*7);if(r.error)return'';urlCache.set(p,{url:r.data.signedUrl,exp:Date.now()+6*864e5});saveUrls();return r.data.signedUrl},
   async send(cid,m){return ok(await sb.from('nido_messages').insert({chat_id:cid,sender:me.id,kind:m.kind,body:m.body||null,media:m.media||null,meta:m.meta||null}).select().single())},
   async react(mid,e){if(e)ok(await sb.from('nido_reactions').upsert({message_id:mid,member_id:me.id,emoji:e}));else ok(await sb.from('nido_reactions').delete().eq('message_id',mid).eq('member_id',me.id))},
   async vote(mid,ch){if(ch==null)ok(await sb.from('nido_votes').delete().eq('message_id',mid).eq('member_id',me.id));else ok(await sb.from('nido_votes').upsert({message_id:mid,member_id:me.id,choice:ch}))},
@@ -462,14 +462,20 @@ async function installApp(){
   else html+=step(1,'En Chrome o Edge, pulsa el icono de instalar en la barra de direcciones (una pantalla con una flecha) o el menú <b>⋮</b> → <b>"Instalar Nido"</b>.')+step(2,'Abre <b>Nido</b> desde su icono.')}
  html+='<button class="btn ghost wide" data-s="ok" style="margin-top:8px">Entendido</button>';
  sheet(html,k=>{if(k==='ok')closeSheet();if(k==='key')navigator.clipboard?.writeText(location.origin+location.pathname+'#k='+key).then(()=>toast('Llave copiada'),()=>toast('No se pudo copiar'))})}
+/* caché local: se enseña al instante lo último guardado y luego se actualiza desde el servidor */
+const CK=k=>'nido.cache.'+(store.me()?store.me().id:'x')+'.'+k;
+function cget(k){if(store.demo)return null;try{return JSON.parse(localStorage.getItem(CK(k)))}catch(e){return null}}
+function cset(k,v){if(store.demo)return;try{localStorage.setItem(CK(k),JSON.stringify(v))}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith('nido.cache.')&&x.includes('.m.')).forEach(x=>localStorage.removeItem(x));localStorage.setItem(CK(k),JSON.stringify(v))}catch(_){}}}
+let cacheT={};function saveMsgs(cid){clearTimeout(cacheT[cid]);cacheT[cid]=setTimeout(()=>{if(st.chat!==cid)return;const ms=st.msgs.filter(m=>!m._sending).slice(-80);const rr={},vv={};ms.forEach(m=>{if(st.reacts[m.id])rr[m.id]=st.reacts[m.id];if(st.votes[m.id])vv[m.id]=st.votes[m.id]});cset('m.'+cid,{msgs:ms,reacts:rr,votes:vv})},400)}
 async function boot(){
  try{await store.init()}catch(e){return gate(e)}
- await refreshMembers();store.subscribe(handlers);
+ const cm=cget('members');if(cm){cm.forEach(m=>st.members.set(m.id,m));refreshMembers().then(()=>{if(st.tab==='fam')renderList()})}else await refreshMembers();
+ store.subscribe(handlers);
  render();
  const h=new URLSearchParams(location.hash.slice(1));if(h.get('c'))openChat(h.get('c'));
  if(LIVE&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.chat)openChat(e.data.chat)})}
 }
-async function refreshMembers(){(await store.members()).forEach(m=>st.members.set(m.id,m))}
+async function refreshMembers(){const ms=await store.members();ms.forEach(m=>st.members.set(m.id,m));cset('members',ms)}
 function gate(e){SH.style.display='none';const box=document.createElement('div');box.className='empty';box.style.cssText='position:fixed;inset:0;height:auto;overflow-y:auto';
  if(e&&e.need==='bootstrap'){box.innerHTML=`<div style="max-width:420px">${NEST}<h1 style="margin-bottom:10px">Crear el Nido</h1><p>Eres el primero: serás el administrador y podrás invitar a la familia.</p><label class="field"><span>Tu nombre, como te verá la familia</span><input id="bn" value="Maxim"></label><button class="btn wide" id="bgo">Crear el Nido</button></div>`;document.body.appendChild(box);
   $('#bgo').onclick=async()=>{try{await store.bootstrap($('#bn').value.trim()||'Yo');location.reload()}catch(x){toast('No se pudo: '+x.message)}};return}
@@ -485,7 +491,8 @@ function gate(e){SH.style.display='none';const box=document.createElement('div')
 async function render(){renderList();if(st.chat)renderChat();else if(st.album)renderAlbum();else renderEmpty()}
 function tabsHTML(){const un=st.chats.reduce((s,c)=>s+(+c.unread||0),0);return`<nav class="tabs">${[['chats','Chats',IC.chat],['plans','Planes',IC.plan],['albums','Álbumes',IC.album],['fam','Familia',IC.fam],['me','Yo',IC.me]].map(([k,l,i])=>`<button data-tab="${k}" aria-current="${st.tab===k?'page':'false'}">${i}${l}${k==='chats'&&un?`<span class="dot">${un>99?'99+':un}</span>`:''}</button>`).join('')}</nav>`}
 async function renderList(){
- if(st.tab==='chats'){st.chats=await store.chatList();const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(st.tab==='chats'){if(!st._chatsFresh){const cc=cget('chats');if(cc&&cc.length){st.chats=cc;st._chatsFresh=1;drawChats();store.chatList().then(x=>{st.chats=x;cset('chats',x);if(st.tab==='chats'){drawChats();hydrate(L)}}).catch(()=>{});hydrate(L);return}}st.chats=await store.chatList();cset('chats',st.chats);st._chatsFresh=1;drawChats()}
+ function drawChats(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   L.innerHTML=`<div class="top"><div class="brand">${NEST}<h1>Nido</h1></div><span style="flex:1"></span>${store.demo?'<span class="badge">Demo</span>':''}${standalone?'':`<button class="btn soft" data-act="install" style="min-height:44px;padding:0 14px">${IC.down}Instalar</button>`}</div>
   <div class="scroll" id="clist">
   ${st.chats.map((c,i)=>{const lk=c.last_kind,who=c.last_sender&&!isMe(c.last_sender)&&c.is_group?mem(c.last_sender).name.split(' ')[0]+': ':isMe(c.last_sender)?'Tú: ':'';const prev=lk==='image'?'Foto':lk==='audio'?'Mensaje de voz':lk==='poll'?'Encuesta: '+(c.last_body||''):lk==='plan'?'Plan: '+(c.last_body||''):lk==='album'?'Álbum: '+(c.last_body||''):lk==='deleted'?'Mensaje borrado':(c.last_body||'');
@@ -518,12 +525,13 @@ function closeDetail(){SH.classList.remove('open');st.chat=null;st.album=null;st
 async function renderChat(){const cid=st.chat;let c=st.chats.find(x=>x.id===cid);if(!c){st.chats=await store.chatList();c=st.chats.find(x=>x.id===cid)}if(!c){closeDetail();return}curChat=c;
  const names=c.is_group?(c.members||[]).map(id=>isMe(id)?'Tú':mem(id).name.split(' ')[0]).join(', '):'';
  D.innerHTML=`<div class="top chat-h"><button class="iconb back" data-act="back" aria-label="Volver">${IC.back}</button><div data-act="chatInfo" style="flex:1;min-width:0;display:flex;gap:12px;align-items:center">${chatAvatar(c,46)}<div style="flex:1;min-width:0"><h1 style="font-size:1.15em">${esc(chatTitle(c))}${c.muted?`<span class="flag">${IC.mute}</span>`:''}</h1><div class="sub" id="csub">${esc(names||'Toca para ver su perfil')}</div></div></div><button class="iconb" data-act="chatInfo" aria-label="Opciones del chat">${IC.more}</button></div>
- <div class="scroll msgs" id="msgs"><div class="empty" style="height:auto">Cargando…</div></div>
+ <div class="scroll msgs" id="msgs"></div>
  <div class="composer" id="comp"></div>`;drawComposer();
- const r=await store.messages(cid,c.cleared_at);if(st.chat!==cid)return;st.msgs=r.msgs;Object.assign(st.reacts,r.reacts);Object.assign(st.votes,r.votes);
- const box=$('#msgs');box.innerHTML=st.msgs.map((m,i)=>msgHTML(m,st.msgs[i-1],false)).join('')||`<div class="empty" style="height:auto">${NEST}<p>Escribe el primer mensaje</p></div>`;
- hydrate(box);box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box.scrollTop=box.scrollHeight);
- albumCovers();store.markRead(cid);if(store.watchTyping)store.watchTyping(cid);const cc=st.chats.find(x=>x.id===cid);if(cc&&+cc.unread){cc.unread=0;renderList()}}
+ const paint=r=>{st.msgs=r.msgs.filter(m=>!c.cleared_at||m.created_at>c.cleared_at);Object.assign(st.reacts,r.reacts||{});Object.assign(st.votes,r.votes||{});const box=$('#msgs');if(!box)return;const atBottom=!box.childElementCount||box.scrollHeight-box.scrollTop-box.clientHeight<120;box.innerHTML=st.msgs.map((m,i)=>msgHTML(m,st.msgs[i-1],false)).join('')||`<div class="empty" style="height:auto">${NEST}<p>Escribe el primer mensaje</p></div>`;
+ hydrate(box);if(atBottom){box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box.scrollTop=box.scrollHeight)}albumCovers()};
+ const cached=cget('m.'+cid);if(cached&&cached.msgs)paint(cached);else $('#msgs').innerHTML='<div class="empty" style="height:auto">Cargando…</div>';
+ try{const r=await store.messages(cid,c.cleared_at);if(st.chat!==cid)return;const pend=st.msgs.filter(m=>m._sending);paint(r);pend.forEach(m=>{if(!st.msgs.some(x=>x.id===m.id))appendMsg(m)});saveMsgs(cid)}catch(e){if(!cached)$('#msgs').innerHTML='<div class="empty" style="height:auto">Sin conexión. Se cargará al volver la red.</div>'}
+ store.markRead(cid);if(store.watchTyping)store.watchTyping(cid);const cc=st.chats.find(x=>x.id===cid);if(cc&&+cc.unread){cc.unread=0;renderList()}}
 function msgHTML(m,prev,anim=true){let out='';if(!prev||dayKey(prev.created_at)!==dayKey(m.created_at))out+=`<div class="day">${dayLabel(m.created_at)}</div>`;
  if(m.kind==='system')return out+`<div class="sys" id="m-${m.id}">${esc(m.body)}</div>`;
  const mine=isMe(m.sender),cont=prev&&prev.sender===m.sender&&prev.kind!=='system'&&dayKey(prev.created_at)===dayKey(m.created_at)&&(new Date(m.created_at)-new Date(prev.created_at))<5*60000;const s=mem(m.sender);
@@ -542,7 +550,7 @@ function bodyHTML(m){const md=m.media||[],mt=m.meta||{};
 function reactsHTML(m){const r=st.reacts[m.id]||{};const ks=Object.keys(r);if(!ks.length)return`<div class="reacts ${isMe(m.sender)?'me':''}" id="r-${m.id}"></div>`;const g={};ks.forEach(k=>{(g[r[k]]=g[r[k]]||[]).push(k)});
  return`<div class="reacts ${isMe(m.sender)?'me':''}" id="r-${m.id}">${Object.entries(g).map(([e,who])=>`<button data-react="${m.id}" data-e="${e}" class="${who.includes(store.me().id)?'mine':''}" title="${esc(who.map(k=>mem(k).name).join(', '))}">${e} ${who.length>1?who.length:''}</button>`).join('')}</div>`}
 const fmtDur=s=>Math.floor(s/60)+':'+pad(Math.round(s%60));
-function appendMsg(m){const box=$('#msgs');if(!box)return;const emp=box.querySelector('.empty');if(emp)emp.remove();const prev=st.msgs[st.msgs.length-1];st.msgs.push(m);const near=box.scrollHeight-box.scrollTop-box.clientHeight<220||isMe(m.sender);box.insertAdjacentHTML('beforeend',msgHTML(m,prev,true));hydrate(box);if(near)box.scrollTo({top:box.scrollHeight,behavior:'smooth'});albumCovers()}
+function appendMsg(m){const box=$('#msgs');if(!box)return;if(m.chat_id===st.chat)saveMsgs(st.chat);const emp=box.querySelector('.empty');if(emp)emp.remove();const prev=st.msgs[st.msgs.length-1];st.msgs.push(m);const near=box.scrollHeight-box.scrollTop-box.clientHeight<220||isMe(m.sender);box.insertAdjacentHTML('beforeend',msgHTML(m,prev,true));hydrate(box);if(near)box.scrollTo({top:box.scrollHeight,behavior:'smooth'});albumCovers()}
 function refreshMsg(id){const m=st.msgs.find(x=>x.id===id);const el=document.getElementById('m-'+id);if(!m||!el)return;const i=st.msgs.indexOf(m);const tmp=document.createElement('div');tmp.innerHTML=msgHTML(m,st.msgs[i-1],false);const nm=tmp.querySelector('#m-'+id);if(nm)el.replaceWith(nm);const r=document.getElementById('r-'+id);const nr=tmp.querySelector('#r-'+id);if(r&&nr)r.replaceWith(nr);hydrate($('#msgs'))}
 async function albumCovers(){for(const el of document.querySelectorAll('[id^=ac-]:empty')){const m=st.msgs.find(x=>'ac-'+x.id===el.id);if(!m)continue;const ps=await store.albumPhotos(m.meta.albumId).catch(()=>[]);if(ps[0]){el.innerHTML=`<img data-path="${esc(ps[0].path)}" alt="">`;hydrate(el)}}}
 
