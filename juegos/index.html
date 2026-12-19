@@ -843,6 +843,14 @@ R.register({id:'rebote',name:'Rebote',tagline:'Rompe los bloques con números',b
 </script>
 
 <script>
+/* ================= Campamento: idle arcade en la nieve (página propia: campamento.html) ================= */
+R.register({id:'campamento',name:'Campamento',tagline:'Caza, cocina y vende en la nieve',bg:'linear-gradient(150deg,#56CCF2,#2F80ED)',
+ art:`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="24" ry="5" fill="#0002"/><path d="M14 52L24 30 34 52z" fill="#2d7d4f"/><path d="M14 52L24 30 24 52z" fill="#45a56a"/><path d="M20 39L24 30 28 39z" fill="#fff"/><rect x="34" y="40" width="22" height="12" rx="3" fill="#c48d55"/><rect x="36" y="36" width="8" height="5" rx="2" fill="#b8703f"/><rect x="36" y="32" width="8" height="5" rx="2" fill="#b8703f"/><circle cx="48" cy="26" r="7" fill="#e8433a"/><circle cx="48" cy="27" r="4" fill="#f1c39a"/><rect x="42" y="31" width="12" height="10" rx="4" fill="#e8433a"/></svg>`,
+ help:'<p>Muévete tocando y arrastrando. Caza, procesa, vende y desbloquea zonas.</p>',
+ badge:()=>{try{const d=JSON.parse(localStorage.getItem('recreo.campamento'));return d&&d.settle>1?'Asentamiento '+d.settle:'Asentamiento 1'}catch(e){return'Asentamiento 1'}},
+ mount(A){A.store.set('seen.campamento',1);history.replaceState(null,'',location.pathname);location.href='campamento.html';return{}}});
+</script>
+<script>
 (()=>{const h=location.hash.slice(1);if(h&&R.games.some(g=>g.id===h))R.open(h);else R.home()})();
 </script>
 </body>
