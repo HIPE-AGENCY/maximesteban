@@ -770,6 +770,7 @@ function newMissions(day){const l=curLevel(),nx=visTiles()[0],rew=Math.round(Mat
   MS={day,list:[{k:'sell',goal:60+l*10,prog:0,rew,cl:false},{k:'kill',goal:30+l*3,prog:0,rew,cl:false},{k:'order',goal:3,prog:0,rew:rew*2,cl:false}]}}
 const mname=m=>m.k==='sell'?'Vende '+m.goal+' productos en los mostradores':m.k==='kill'?'Caza '+m.goal+' animales':'Entrega '+m.goal+' pedidos grandes';
 function trFor(raw){let best=null,slot=0,bc=1e9;for(const t of TR){if(!built(t))continue;if(t.inT===raw&&t.in<bc){best=t;slot=1;bc=t.in}if(t.in2T===raw&&t.in2<bc){best=t;slot=2;bc=t.in2}}return best?{t:best,slot}:null}
+const starving=w=>w.stack.length>=4&&w.stack.some(i=>{const f=trFor(i.t);return f&&(f.slot===2?f.t.in2:f.t.in)===0});
 function deliverAny(w,dt){
   if(!w.stack.length){w.mode='gather';w.t=0;return}
   let it=null,f=null;for(let i=w.stack.length-1;i>=0;i--){const c=trFor(w.stack[i].t);if(!c){w.stack.splice(i,1);continue}if((c.slot===2?c.t.in2:c.t.in)<CAPP){it=w.stack[i];f=c;break}}
@@ -793,6 +794,23 @@ function roleExtra(w,dt,hw){
     if(belt){if(moveTo(w,dp.x,dp.y,sp,dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;if(dp.stock<80&&removeTo(w,it.t,dp))dp.stock++}}return true}
     const f=trFor(it.t);if(!f){w.stack.pop();return true}const pd=f.slot===2?f.t.in2P:f.t.inP;
     if(moveTo(w,pd.x,pd.y,sp,dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;const sl=f.slot===2?'in2':'in';if(f.t[sl]<CAPP&&removeTo(w,it.t,pd))f.t[sl]++}}
+    return true}
+  if(r==='farmer'||r==='sailor'){
+    if(w.mode==='gather'){if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';return true}
+      const lack=t=>{const f=trFor(t);return f?(f.slot===2?f.t.in2:f.t.in)+w.stack.filter(i=>i.t===t).length:99};
+      const p=PR.filter(p=>built(p)&&p.req===(r==='farmer'?'farm':'port')&&p.stock>0).sort((a,b)=>lack(a.t)-lack(b.t)||b.stock-a.stock)[0];
+      if(!p){if(w.stack.length)w.mode='deliver';else home();return true}
+      if(moveTo(w,p.x,p.y,80,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(p.stock>0&&addItem(w,p.t,p.x,p.y)){p.stock--;if(w.stack.length>=capOf(w))w.mode='deliver'}else w.mode='deliver'}}}
+    else deliverAny(w,dt);return true}
+  if(r==='miner'){
+    if(w.mode==='gather'){pickGround(w,'iron');pickGround(w,'coal');if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';w.tgt=null;return true}
+      const f=TR[6],want=f.in+w.stack.filter(i=>i.t==='iron').length<=f.in2+w.stack.filter(i=>i.t==='coal').length?'iron':'coal';if(!w.tgt||!w.tgt.alive||w.tgt.ore!==want)w.tgt=nearest(rocks.filter(x=>x.ore===want),w)||nearest(rocks,w);
+      if(!chopNear(w,rocks,dt,U.drill?3:U.pick?2:1)){if(w.stack.length)w.mode='deliver';else home()}}
+    else deliverAny(w,dt);return true}
+  if(r==='stoker'){
+    if(w.mode==='gather'){pickGround(w,'log');if(w.stack.length>=6||(w.stack.length&&BONF.fuel<25)){w.mode='deliver';return true}
+      if(BONF.fuel>=60&&!w.stack.length){home();return true}chopNear(w,trees,dt,U.chainsaw?2:1)}
+    else{if(!hasT(w,'log')){w.mode='gather';return true}if(moveTo(w,BONF.x,BONF.y,80,dt,10)){w.t-=dt;if(w.t<=0){w.t=.15;if(BONF.fuel<=76&&removeTo(w,'log',BONF))BONF.fuel+=4}}}
     return true}
   if(r==='banker'){w.cash=w.cash||0;
     if(w.mode!=='deliver'){const tg=[...CO.filter(c=>built(c)&&c.cash>0).map(c=>({o:c,p:c.cajaP})),...tables.filter(t=>t.cash>0).map(t=>({o:t,p:t}))].sort((a,b)=>dist(a.p,w)-dist(b.p,w))[0];
@@ -1107,7 +1125,7 @@ function updateWorker(w,dt){
   const raw=hun?'meat':w.r==='lumber'?'log':'fish';
   if(w.mode==='gather'){
     if(w.r!=='fisher')pickGround(w,raw);
-    if(w.stack.length>=capOf(w)){w.mode='deliver';w.tgt=null;return}
+    if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';w.tgt=null;return}
     if(w.r==='fisher'){
       if(!w.tgt||dist(P,w.tgt)<30)w.tgt=holes.filter(h=>dist(P,h)>=30).sort((a,b)=>dist(a,w)-dist(b,w))[0]||null;
       if(!w.tgt){moveTo(w,hw[0],hw[1],70,dt);return}
