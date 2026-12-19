@@ -145,7 +145,7 @@ const ITEMS={
   salmon:{n:'salmón',c1:'#ff9a7a',c2:'#d0654a'},
   cans:{n:'conservas',c1:'#d0d8e0',c2:'#3fa9f5',price:90}
 };
-const PAL={player:['#e8433a','#b52b25'],hunter:['#3f9a55','#2b7340'],hunter2:['#3f9a55','#2b7340'],lumber:['#e07a26','#b05a14'],fisher:['#2f7fc4','#1f5c94'],waiter:['#8a55c8','#663a9c'],cashier:['#f0b429','#c48a12'],shooter:['#5a6b7c','#3e4d5c'],farmer:['#c9a227','#9c7d18'],miner:['#7d5a3c','#5a3f28'],roomwaiter:['#2d3540','#1b2128'],dishwasher:['#5ec2d6','#3a96a8'],stoker:['#b03a2e','#7f2920'],sailor:['#1f4e8c','#163a6a'],banker:['#2f8f4e','#1f6b38'],courier:['#ff8a3d','#d4652a']};
+const PAL={player:['#e8433a','#b52b25'],hunter:['#3f9a55','#2b7340'],hunter2:['#3f9a55','#2b7340'],lumber:['#e07a26','#b05a14'],fisher:['#2f7fc4','#1f5c94'],waiter:['#8a55c8','#663a9c'],cashier:['#f0b429','#c48a12'],shooter:['#5a6b7c','#3e4d5c'],farmer:['#c9a227','#9c7d18'],miner:['#7d5a3c','#5a3f28'],roomwaiter:['#2d3540','#1b2128'],dishwasher:['#5ec2d6','#3a96a8'],stoker:['#b03a2e','#7f2920'],sailor:['#1f4e8c','#163a6a'],banker:['#2f8f4e','#1f6b38'],fishboat:['#2f7fc4','#1f5c94'],courier:['#ff8a3d','#d4652a']};
 const CUST=[['#ef6f9a','#c44a74'],['#4fc1c9','#2f949c'],['#f2c94c','#c9a02a'],['#9ad04f','#6fa52f'],['#ff8c5a','#d4653a'],['#7e8cf0','#5562c4'],['#dfe5ee','#aeb9c7']];
 const TR=[
   {id:'grill1',kind:'grill',x:500,y:740,inT:'meat',outT:'steak',time:1.5,req:null},
@@ -264,7 +264,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},sled:{cap:1,home:[600,610],res:['meat']},cart:{cap:1,home:[225,700],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[600,610],res:['meat']},cart:{cap:1,home:[225,700],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -277,7 +277,7 @@ const costOf=u=>Math.round(u.cost*CM()*(u.rep?1.6**(U[u.id]||0):1));
 const PM=()=>1+.1*(U.price||0);
 const built=o=>!o.req||!!U[o.req];
 const bagCap=()=>8+(U.bag1?4:0)+(U.bag2?4:0)+(U.bag3?8:0)+(U.bag4?8:0)+(U.bag5?16:0);
-const hTier=k=>k==='banker'?2:k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
+const hTier=k=>k==='farmer'?1:k==='banker'?2:k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
 const capOf=car=>car===P?bagCap():car.r==='sled'||car.r==='cart'?24*2**(hTier(car.r)-1):car.r==='farmer'&&U.milkcart?bagCap()*2:car.cap>0?bagCap():0;
 const DEPOT={meat:{x:545,y:612,lab:'Depósito de carne',need:'sled',belt:'meatbelt',stock:0,bt:0,to:[0,1]},log:{x:300,y:612,lab:'Depósito de troncos',need:'cart',belt:'logbelt',stock:0,bt:0,to:[2]}};
 const depOn=d=>U[d.need]||U[d.belt];
@@ -770,6 +770,7 @@ function newMissions(day){const l=curLevel(),nx=visTiles()[0],rew=Math.round(Mat
   MS={day,list:[{k:'sell',goal:60+l*10,prog:0,rew,cl:false},{k:'kill',goal:30+l*3,prog:0,rew,cl:false},{k:'order',goal:3,prog:0,rew:rew*2,cl:false}]}}
 const mname=m=>m.k==='sell'?'Vende '+m.goal+' productos en los mostradores':m.k==='kill'?'Caza '+m.goal+' animales':'Entrega '+m.goal+' pedidos grandes';
 function trFor(raw){let best=null,slot=0,bc=1e9;for(const t of TR){if(!built(t))continue;if(t.inT===raw&&t.in<bc){best=t;slot=1;bc=t.in}if(t.in2T===raw&&t.in2<bc){best=t;slot=2;bc=t.in2}}return best?{t:best,slot}:null}
+const resFull=t=>{const d=DEPOT[t];if(d&&depOn(d))return d.stock>=76;return TR.filter(x=>built(x)&&x.inT===t).every(x=>x.in>=CAPP-2)};
 const starving=w=>w.stack.length>=4&&w.stack.some(i=>{const f=trFor(i.t);return f&&(f.slot===2?f.t.in2:f.t.in)===0});
 function deliverAny(w,dt){
   if(!w.stack.length){w.mode='gather';w.t=0;return}
@@ -965,13 +966,19 @@ function drawHauler(g,w){
   g.save();g.translate(x,y);g.scale(s,1);g.fillStyle='rgba(40,70,110,.2)';E(g,-6,2,30,7);
   const cargo=(cx,cy)=>{for(let i=0;i<n;i++)slab(g,w.stack[i].t,cx+(i%2)*14-7,cy-Math.floor(i/2)*4.2)};
   if(t===1){g.fillStyle='#8d6238';g.fillRect(-36,-4,30,4);g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.moveTo(-38,-2);g.quadraticCurveTo(-42,-2,-40,-8);g.moveTo(-6,-2);g.lineTo(2,-10);g.stroke();cargo(-21,-8);
-    g.restore();person(g,{x:x+s*10,y,fx:s,fy:.2,walk:w.walk,moving:w.moving},PAL[w.r==='sled'?'hunter':'lumber']);return}
+    g.restore();person(g,{x:x+s*10,y,fx:s,fy:.2,walk:w.walk,moving:w.moving},PAL[w.r==='sled'?'hunter':w.r==='cart'?'lumber':w.r]);return}
   if(t===2){g.fillStyle='#3a3f46';g.fillRect(-34,-2,56,3);g.fillStyle='#e8433a';R(g,-28,-16,46,14,6);g.fill();g.fillStyle='#bfe0f2';T(g,10,-16,18,-26,20,-16);g.fillStyle='#2b3440';R(g,-30,-24,22,8,3);g.fill();cargo(-19,-28);
     person(g,{x:2,y:-12,fx:1,fy:.2,moving:false},PAL[w.r==='sled'?'hunter':w.r==='cart'?'lumber':w.r])}
   else{g.fillStyle='#2b3440';C(g,-24,0,6);C(g,14,0,6);g.fillStyle=w.r==='sled'?'#f4f7fb':'#3dae5c';R(g,-38,-30,40,28,4);g.fill();g.fillStyle=w.r==='sled'?'#3fa9f5':'#2f8f4e';g.fillRect(-38,-14,40,4);
     g.fillStyle='#e8433a';R(g,2,-26,22,24,5);g.fill();g.fillStyle='#bfe0f2';R(g,8,-22,12,9,2);g.fill();cargo(-18,-34)}
   g.restore();
 }
+function drawFishBoat(g,w){const x=w.x,y=w.y;g.fillStyle='rgba(20,50,90,.25)';E(g,x,y+4,26,7);
+  g.fillStyle='#7a4f2c';g.beginPath();g.moveTo(x-26,y-10);g.lineTo(x+26,y-10);g.lineTo(x+18,y+3);g.lineTo(x-18,y+3);g.closePath();g.fill();
+  g.fillStyle='#a8743f';g.fillRect(x-24,y-12,48,4);
+  person(g,{x:x+2,y:y-6,fx:w.fx,fy:.2,walk:0,moving:false,stack:w.stack},PAL.fishboat);
+  if(U.net){g.strokeStyle='rgba(90,107,124,.8)';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(x+18+k*3,y-16);g.lineTo(x+22+k*3,y);g.stroke()}}
+  if(w.tgt&&w.tgt.on&&!w.moving){g.strokeStyle='#5a3a22';g.lineWidth=1.5;g.beginPath();g.moveTo(x+12,y-26);g.lineTo(w.tgt.x,w.tgt.y);g.stroke()}}
 function drawDog(g,d,k=1){g.save();g.translate(d.x,d.y);g.scale(k*(d.fx>=0?1:-1),k);g.fillStyle='rgba(40,70,110,.18)';E(g,0,0,10,3.5);const l=d.moving?Math.sin(now*16)*1.5:0;
   g.fillStyle='#7a4f2c';g.fillRect(-7,-6+l,2.5,6-l);g.fillRect(4,-6-l,2.5,6+l);g.fillStyle='#b5753f';E(g,0,-8,9,5);C(g,8,-12,4.5);g.fillStyle='#7a4f2c';E(g,6.5,-15,2,3.5);g.fillStyle='#22222a';C(g,11.5,-12,1.2);
   g.strokeStyle='#b5753f';g.lineWidth=2;g.beginPath();g.moveTo(-8,-9);g.lineTo(-12,-14);g.stroke();g.restore()}
@@ -1124,12 +1131,13 @@ function updateWorker(w,dt){
   const hun=w.r==='hunter';
   const raw=hun?'meat':w.r==='lumber'?'log':'fish';
   if(w.mode==='gather'){
-    if(w.r!=='fisher')pickGround(w,raw);
+    if(!w.stack.length&&(raw==='meat'||raw==='log')&&resFull(raw)){w.tgt=null;moveTo(w,hw[0],hw[1],70,dt);return}
+    const fish=w.r==='fisher'||w.r==='fishboat';if(!fish)pickGround(w,raw);
     if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';w.tgt=null;return}
-    if(w.r==='fisher'){
-      if(!w.tgt||dist(P,w.tgt)<30)w.tgt=holes.filter(h=>dist(P,h)>=30).sort((a,b)=>dist(a,w)-dist(b,w))[0]||null;
+    if(fish){
+      if(!w.tgt||dist(P,w.tgt)<30)w.tgt=holes.filter(h=>dist(P,h)>=30&&!workers.some(o=>o!==w&&o.tgt===h)).sort((a,b)=>dist(a,w)-dist(b,w))[0]||null;
       if(!w.tgt){moveTo(w,hw[0],hw[1],70,dt);return}
-      if(moveTo(w,w.tgt.x+14,w.tgt.y+4,75,dt,3)){w.fx=-1;w.fy=.2;w.tgt.on=true;w.t+=dt*(U.fishboat?2:1)/1.4;if(w.t>=1){w.t=0;for(let k=0;k<(U.net?3:1);k++)addItem(w,'fish',w.tgt.x,w.tgt.y)}}
+      if(moveTo(w,w.tgt.x+(w.r==='fishboat'?-18:14),w.tgt.y+4,w.r==='fishboat'?120:75,dt,3)){w.fx=w.r==='fishboat'?1:-1;w.fy=.2;w.tgt.on=true;w.t+=dt*(w.r==='fishboat'?2:1)/1.4;if(w.t>=1){w.t=0;for(let k=0;k<(U.net?3:1);k++)addItem(w,'fish',w.tgt.x,w.tgt.y)}}
       return;
     }
     if(w.stack.length<capOf(w)){let gi=null,gd=320;for(const it of ground)if(it.t===raw){const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}if(gi){moveTo(w,gi.x,gi.y,85,dt,4);return}}
@@ -1275,7 +1283,7 @@ function render(){
   const pp=(gg,o)=>person(gg,o,o.pal);
   for(const c of CO)for(const cu of c.q)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
   for(const cu of leaving)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
-  for(const w of workers){w.pal=PAL[w.r];add(w.y,w.r==='sled'||w.r==='cart'||(w.r==='banker'&&U.bankbike)?drawHauler:pp,w)}
+  for(const w of workers){w.pal=PAL[w.r];add(w.y,w.r==='fishboat'?drawFishBoat:w.r==='sled'||w.r==='cart'||(w.r==='banker'&&U.bankbike)||(w.r==='farmer'&&U.milkcart)?drawHauler:pp,w)}
   P.pal=PAL.player;add(P.y,pp,P);
   for(const b of bears)add(b.y,drawBear,b);
   if(U.tower)add(TOWER.y,drawTower,null);
