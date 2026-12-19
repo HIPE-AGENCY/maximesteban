@@ -149,10 +149,10 @@ const PAL={player:['#e8433a','#b52b25'],hunter:['#3f9a55','#2b7340'],hunter2:['#
 const CUST=[['#ef6f9a','#c44a74'],['#4fc1c9','#2f949c'],['#f2c94c','#c9a02a'],['#9ad04f','#6fa52f'],['#ff8c5a','#d4653a'],['#7e8cf0','#5562c4'],['#dfe5ee','#aeb9c7']];
 const TR=[
   {id:'grill1',kind:'grill',x:300,y:740,inT:'meat',outT:'steak',time:1.5,req:null},
-  {id:'grill2',kind:'grill',x:400,y:740,inT:'meat',outT:'steak',time:1.5,req:'grill2'},
-  {id:'saw',kind:'saw',x:560,y:740,inT:'log',outT:'plank',time:1.7,req:'forest'},
+  {id:'grill2',kind:'grill',x:390,y:740,inT:'meat',outT:'steak',time:1.5,req:'grill2'},
+  {id:'saw',kind:'saw',x:500,y:740,inT:'log',outT:'plank',time:1.7,req:'forest'},
   {id:'smoker',kind:'smoker',x:700,y:740,inT:'fish',outT:'smoked',time:1.9,req:'lake'},
-  {id:'carp',kind:'carp',x:480,y:740,inT:'plank',outT:'chair',time:2.2,req:'carp'},
+  {id:'carp',kind:'carp',x:590,y:740,inT:'plank',outT:'chair',time:2.2,req:'carp'},
   {id:'kitchen',kind:'kitchen',x:560,y:190,inT:'egg',in2T:'milk',outT:'tortilla',time:2,req:'farm'},
   {id:'foundry',kind:'foundry',x:-130,y:760,inT:'iron',in2T:'coal',outT:'ingot',time:2.2,req:'mine'},
   {id:'forge',kind:'forge',x:-130,y:960,inT:'ingot',outT:'tools',time:2.5,req:'mine'},
@@ -166,7 +166,7 @@ const CO=[
 CO.forEach(c=>{c.d=c.d||1;c.shelfP={x:c.x-28,y:c.y-54*c.d};c.cajaP={x:c.x+34,y:c.y-54*c.d}});
 const UNL=[
   {id:'bag1',l:1,cost:30,n:'Mochila +4',ic:'bag',x:560,y:880},
-  {id:'grill2',l:1,cost:60,n:'Parrilla 2',ic:'grill',x:400,y:740},
+  {id:'grill2',l:1,cost:60,n:'Parrilla 2',ic:'grill',x:390,y:740},
   {id:'cashier1',l:1,cost:120,n:'Cajero',ic:'cashier',x:460,y:900},
   {id:'spear',l:1,cost:160,n:'Lanza',ic:'spear',x:640,y:640},
   {id:'hunter',l:1,cost:200,n:'Cazador',ic:'hunter',x:560,y:610},
@@ -203,7 +203,7 @@ const UNL=[
   {id:'waiter2',l:4,cost:1900,n:'Camarero 2',ic:'waiter',x:610,y:880},
   {id:'belt3',l:4,cost:2200,n:'Cinta de ahumados',ic:'belt',x:690,y:860,need:'lake'},
   {id:'mammoth',l:4,cost:2300,n:'Mamuts',ic:'mammoth',x:380,y:610},
-  {id:'carp',l:4,cost:2400,n:'Carpintería',ic:'chairs',x:480,y:740},
+  {id:'carp',l:4,cost:2400,n:'Carpintería',ic:'chairs',x:590,y:740},
   {id:'farm',l:5,cost:1500,n:'Granja de invierno',ic:'egg',x:520,y:330},
   {id:'cashier3',l:5,cost:1600,n:'Cajero de granja',ic:'cashier',x:734,y:230,need:'farm'},
   {id:'mlv2',l:5,cost:1800,n:'Máquinas nivel 2',ic:'gear',x:300,y:500},
@@ -641,21 +641,21 @@ function moveTo(o,tx,ty,sp,dt,r=4){
 function nearest(list,o){let b=null,bd=1e9;for(const s of list){if(!s.alive)continue;const d=dist(s,o);if(d<bd){bd=d;b=s}}return b}
 
 /* ---------- cintas transportadoras ---------- */
-const BELTS=[{id:'belt1',tr:[0,1],c:0,t:0},{id:'belt2',tr:[2],c:1,t:0},{id:'belt3',tr:[3],c:2,t:0},{id:'rails',tr:[6],to:7,t:0}];
+const mkPath=p=>{const seg=[];let L=0;for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}return{p,seg,L}};
+const BELTS=[{id:'belt1',tr:[0,1],c:0,t:0},{id:'carp',tr:[2],to:4,t:0,max:12,path:mkPath([[524,796],[545,796],[545,680],[566,680]])},{id:'belt2',tr:[2],c:1,t:0},{id:'belt3',tr:[3],c:2,t:0},{id:'rails',tr:[6],to:7,t:0,path:mkPath([[-130,838],[-130,878]])}];
 TR.forEach(t=>{const c=CO.find(c=>c.t===t.outT);if(!c)return;const p=[[t.x,t.outP.y+22],[t.x,874],[c.shelfP.x,874],[c.shelfP.x,c.shelfP.y-22]],seg=[];let L=0;
   for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}t.path={p,seg,L}});
-TR[6].path={p:[[-130,838],[-130,878]],seg:[40],L:40};
 let belted=[];
 function along(pa,s){let i=0;while(i<pa.seg.length-1&&s>pa.seg[i]){s-=pa.seg[i];i++}const a=pa.p[i],b=pa.p[i+1],u=pa.seg[i]?Math.min(1,s/pa.seg[i]):1;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
 function updateBelts(dt){
   for(const b of BELTS){if(!U[b.id])continue;const c=b.c!=null?CO[b.c]:null,tt=b.to!=null?TR[b.to]:null;if(c&&!built(c))continue;b.t-=dt;if(b.t>0)continue;b.t=.3;
-    if(c?c.stock+belted.filter(x=>x.c===c).length>=CAPS:tt.in+belted.filter(x=>x.tt===tt).length>=CAPP)continue;
+    if(c?c.stock+belted.filter(x=>x.c===c).length>=CAPS:tt.in+belted.filter(x=>x.tt===tt).length>=(b.max||CAPP))continue;
     let best=null;for(const i of b.tr){const t=TR[i];if(built(t)&&t.out>0&&!workers.some(w=>w.wait===t)&&(!best||t.out>best.out))best=t}
-    if(best){best.out--;belted.push({t:best.outT,path:best.path,s:0,c,tt})}}
+    if(best){best.out--;belted.push({t:best.outT,path:b.path||best.path,s:0,c,tt})}}
   for(let i=belted.length-1;i>=0;i--){const it=belted[i];it.s+=90*dt;if(it.s>=it.path.L){if(it.c)it.c.stock++;else it.tt.in++;belted.splice(i,1)}}
 }
 function drawBelts(g){
-  for(const b of BELTS){if(!U[b.id])continue;for(const i of b.tr){const t=TR[i];if(!built(t))continue;const p=t.path.p;
+  for(const b of BELTS){if(!U[b.id])continue;for(const i of b.tr){const t=TR[i];if(!built(t)||(b.to!=null&&!built(TR[b.to])))continue;const p=(b.path||t.path).p;
     const line=()=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)g.lineTo(p[k][0],p[k][1])};
     g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(40,70,110,.2)';g.lineWidth=18;g.save();g.translate(0,3);line();g.stroke();g.restore();
     g.strokeStyle='#3d444d';g.lineWidth=16;line();g.stroke();g.strokeStyle='#5d6672';g.lineWidth=12;line();g.stroke();
