@@ -171,7 +171,9 @@ const UNL=[
   {id:'ads',l:2,cost:500,n:'Más clientes',ic:'ads',x:610,y:950},
   {id:'lumber',l:2,cost:550,n:'Leñador',ic:'lumber',x:160,y:770,need:'forest'},
   {id:'belt1',l:2,cost:600,n:'Cinta de filetes',ic:'belt',x:350,y:860},
+  {id:'sled',l:2,cost:580,n:'Trineo de carga',ic:'sled',x:520,y:520},
   {id:'waiter',l:2,cost:650,n:'Camarero',ic:'waiter',x:470,y:870},
+  {id:'cart',l:2,cost:620,n:'Carretilla de troncos',ic:'cart',x:120,y:960,need:'forest'},
   {id:'bag2',l:2,cost:700,n:'Mochila +4',ic:'bag',x:560,y:880},
   {id:'hunter2',l:2,cost:750,n:'Cazador 2',ic:'hunter',x:480,y:600},
   {id:'lake',l:3,cost:1200,n:'Zona lago',ic:'lake',x:735,y:620},
@@ -179,7 +181,8 @@ const UNL=[
   {id:'fastpay',l:3,cost:1100,n:'Cajas rápidas',ic:'fast',x:610,y:950},
   {id:'rifle',l:3,cost:1300,n:'Rifle',ic:'rifle',x:640,y:640},
   {id:'belt2',l:3,cost:1300,n:'Cinta de tablones',ic:'belt',x:526,y:860},
-  {id:'banker',l:3,cost:1000,n:'Banquero',ic:'banker',x:400,y:500},
+  {id:'banker',l:3,cost:1000,n:'Banquero',ic:'banker',x:300,y:430},
+  {id:'net',l:3,cost:1350,n:'Red de pesca',ic:'net',x:960,y:800,need:'lake'},
   {id:'fisher',l:3,cost:1400,n:'Pescador',ic:'fisher',x:890,y:770,need:'lake'},
   {id:'lumber2',l:3,cost:1450,n:'Leñador 2',ic:'lumber',x:130,y:820,need:'forest'},
   {id:'chainsaw',l:3,cost:1500,n:'Motosierra',ic:'chainsaw',x:215,y:720,need:'forest'},
@@ -190,6 +193,7 @@ const UNL=[
   {id:'shooter',l:4,cost:1800,n:'Tirador',ic:'shooter',x:700,y:610,need:'tower'},
   {id:'dock',l:4,cost:2000,n:'Muelle de camiones',ic:'truck',x:880,y:1100,need:'lake'},
   {id:'courier',l:4,cost:2100,n:'Repartidor',ic:'courier',x:800,y:1050,need:'dock'},
+  {id:'sled2',l:4,cost:2200,n:'Moto de nieve',ic:'sled2',x:520,y:520,need:'sled'},
   {id:'waiter2',l:4,cost:1900,n:'Camarero 2',ic:'waiter',x:420,y:930},
   {id:'belt3',l:4,cost:2200,n:'Cinta de ahumados',ic:'belt',x:690,y:860,need:'lake'},
   {id:'mammoth',l:4,cost:2300,n:'Mamuts',ic:'mammoth',x:380,y:610},
@@ -198,27 +202,32 @@ const UNL=[
   {id:'cashier3',l:5,cost:1600,n:'Cajero de granja',ic:'cashier',x:734,y:230,need:'farm'},
   {id:'mlv2',l:5,cost:1800,n:'Máquinas nivel 2',ic:'gear',x:300,y:500},
   {id:'coop2',l:5,cost:1900,n:'Más gallinas y cabras',ic:'chicken',x:370,y:290,need:'farm'},
+  {id:'logtruck',l:5,cost:2000,n:'Camión maderero',ic:'cart2',x:120,y:960,need:'cart'},
   {id:'farmer',l:5,cost:2100,n:'Granjero',ic:'farmer',x:490,y:280,need:'farm'},
   {id:'waiter3',l:5,cost:2400,n:'Camarero 3',ic:'waiter',x:650,y:260,need:'farm'},
   {id:'mine',l:6,cost:2800,n:'Mina helada',ic:'pick',x:40,y:640,need:'forest'},
   {id:'pick',l:6,cost:3000,n:'Pico',ic:'pick',x:-150,y:640,need:'mine'},
   {id:'miner',l:6,cost:3300,n:'Minero',ic:'miner',x:-220,y:880,need:'mine'},
   {id:'rails',l:6,cost:3600,n:'Vagonetas',ic:'rail',x:-60,y:860,need:'mine'},
-  {id:'autobank',l:6,cost:3900,n:'Banco automático',ic:'safe',x:400,y:500,need:'banker'},
-  {id:'dog',l:6,cost:4200,n:'Perro',ic:'dog',x:300,y:430},
+  {id:'autobank',l:6,cost:3900,n:'Banco automático',ic:'safe',x:300,y:430,need:'banker'},
+  {id:'milkcart',l:6,cost:4000,n:'Carro de granja',ic:'cart',x:370,y:290,need:'farm'},
+  {id:'fishboat',l:6,cost:4400,n:'Barca de pesca',ic:'boat',x:960,y:800,need:'net'},
+  {id:'dog',l:6,cost:4200,n:'Perro',ic:'dog',x:610,y:470},
   {id:'drill',l:6,cost:4600,n:'Taladro',ic:'drill',x:-60,y:760,need:'mine'},
   {id:'miner2',l:6,cost:5000,n:'Minero 2',ic:'miner',x:-220,y:1000,need:'mine'},
   {id:'resto',l:7,cost:5500,n:'Restaurante',ic:'plate',x:990,y:380,need:'lake'},
   {id:'roomwaiter',l:7,cost:6000,n:'Camarero de sala',ic:'roomwaiter',x:1150,y:660,need:'resto'},
   {id:'tables2',l:7,cost:6500,n:'Más mesas',ic:'table',x:1190,y:560,need:'resto'},
   {id:'dishwasher',l:7,cost:7000,n:'Friegaplatos',ic:'dishwasher',x:1260,y:660,need:'resto'},
+  {id:'sled3',l:7,cost:7200,n:'Camioneta frigorífica',ic:'sled3',x:520,y:520,need:'sled2'},
   {id:'mlv3',l:7,cost:7500,n:'Máquinas nivel 3',ic:'gear',x:300,y:500,need:'mlv2'},
-  {id:'parka',l:7,cost:8000,n:'Parka térmica',ic:'parka',x:330,y:400},
+  {id:'parka',l:7,cost:8000,n:'Parka térmica',ic:'parka',x:400,y:450},
   {id:'offline',l:7,cost:8500,n:'Ganancias sin conexión 8 h',ic:'moon',x:600,y:350},
   {id:'bonfire',l:8,cost:9500,n:'Hoguera central',ic:'fire',x:470,y:450},
   {id:'stoker',l:8,cost:10500,n:'Fogonero',ic:'stoker',x:540,y:420,need:'bonfire'},
   {id:'generator',l:8,cost:11500,n:'Generador',ic:'gear',x:720,y:420,need:'bonfire'},
-  {id:'boots',l:8,cost:12500,n:'Botas de hielo',ic:'boots',x:330,y:400,need:'parka'},
+  {id:'cranetruck',l:8,cost:11000,n:'Camión con grúa',ic:'cart3',x:120,y:960,need:'logtruck'},
+  {id:'boots',l:8,cost:12500,n:'Botas de hielo',ic:'boots',x:400,y:450,need:'parka'},
   {id:'port',l:9,cost:14000,n:'Puerto de hielo',ic:'anchor',x:1000,y:1090,need:'lake'},
   {id:'sailor',l:9,cost:15500,n:'Marinero',ic:'sailor',x:1250,y:1080,need:'port'},
   {id:'guard',l:9,cost:17000,n:'Vigilante',ic:'tower',x:120,y:500,need:'forest'},
@@ -231,7 +240,7 @@ const UNL=[
   {id:'houses',l:10,cost:26000,n:'Más casas',ic:'house',x:800,y:-120,need:'town'},
   {id:'mayor',l:10,cost:28000,n:'Alcalde',ic:'cashier',x:700,y:-40,need:'hall'},
   {id:'settle',l:11,cost:50000,n:'Nuevo asentamiento',ic:'flag',x:520,y:390,need:'all'},
-  {id:'price',l:11,cost:6000,n:'Precios +10 %',ic:'price',x:390,y:380,need:'all',rep:1},
+  {id:'price',l:11,cost:6000,n:'Precios +10 %',ic:'price',x:620,y:330,need:'all',rep:1},
   {id:'wspeed',l:11,cost:5000,n:'Trabajadores +12 %',ic:'speed',x:720,y:360,need:'all',rep:1}];
 const LVLN={1:'Carne',2:'Bosque',3:'Lago helado',4:'Defensa',5:'Granja',6:'Mina',7:'Restaurante',8:'Ventisca',9:'Puerto',10:'Pueblo',11:'Nuevo asentamiento'};
 const LVLS={2:'Tala árboles, caza alces y vende tablones',3:'Pesca en el hielo y ahuma el pescado',4:'Osos, camiones con pedidos y carpintería',5:'Huevos, leche y tortillas',6:'Hierro, carbón y herramientas',7:'Mesas, platos y propinas',8:'Tormentas: mantén la hoguera encendida',9:'Barcos, conservas y lobos de noche',10:'Tren, casas y misiones diarias',11:'Funda un nuevo asentamiento'};
@@ -241,7 +250,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[420,880]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[470,860]},waiter3:{cap:6,home:[640,250]},farmer:{cap:6,home:[490,270]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[1110,660]},dishwasher:{cap:0,home:[1260,640]},stoker:{cap:6,home:[520,470]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[400,540]},courier:{cap:6,home:[820,1060]},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[400,-80]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[420,880]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[470,860]},waiter3:{cap:6,home:[640,250]},farmer:{cap:6,home:[490,270]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[1110,660]},dishwasher:{cap:0,home:[1260,640]},stoker:{cap:6,home:[520,470]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[340,450]},courier:{cap:6,home:[820,1060]},sled:{cap:1,home:[600,610],res:['meat']},cart:{cap:1,home:[225,700],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[400,-80]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -254,10 +263,12 @@ const costOf=u=>Math.round(u.cost*CM()*(u.rep?1.6**(U[u.id]||0):1));
 const PM=()=>1+.1*(U.price||0);
 const built=o=>!o.req||!!U[o.req];
 const bagCap=()=>8+(U.bag1?4:0)+(U.bag2?4:0);
-const capOf=car=>car===P||car.cap>0?bagCap():0;
+const hTier=k=>k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
+const capOf=car=>car===P?bagCap():car.r==='sled'||car.r==='cart'?24*2**(hTier(car.r)-1):car.r==='farmer'&&U.milkcart?bagCap()*2:car.cap>0?bagCap():0;
+const DEPOT={meat:{x:600,y:592,lab:'Depósito de carne',need:'sled'},log:{x:226,y:760,lab:'Depósito de troncos',need:'cart'}};
 const weapon=()=>U.rifle?{r:190,rate:.5,dmg:3,gun:'rifle'}:U.bow?{r:135,rate:.38,dmg:1,gun:'bow'}:U.spear?{r:58,rate:.28,dmg:2}:{r:52,rate:.36,dmg:1};
 
-function addAnimal(sp){const S=SP[sp];deer.push({kind:'deer',sp,x:rnd(300,740),y:rnd(340,520),hp:S.hp,max:S.hp,alive:true,rt:0,grow:1,flash:0,dir:1,wt:0,tx:0,ty:0,mv:false,drop:S.drop,dropT:'meat',respawn:S.rs})}
+function addAnimal(sp){const S=SP[sp];deer.push({kind:'deer',sp,x:rnd(380,740),y:rnd(340,520),hp:S.hp,max:S.hp,alive:true,rt:0,grow:1,flash:0,dir:1,wt:0,tx:0,ty:0,mv:false,drop:S.drop,dropT:'meat',respawn:S.rs})}
 function syncHerd(){const want={hare:3,deer:5,moose:U.moose?2:0,bison:U.bison?2:0,mammoth:U.mammoth?1:0};for(const k in want){let n=deer.filter(d=>d.sp===k).length;while(n++<want[k])addAnimal(k)}}
 function initSources(){
   deer=[];syncHerd();
@@ -547,6 +558,9 @@ function ticon(g,ic,x,y){
   else if(ic==='boat'){g.fillStyle='#1f4e8c';g.beginPath();g.moveTo(x-14,y);g.lineTo(x+14,y);g.lineTo(x+9,y+8);g.lineTo(x-9,y+8);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(x-3,y-10,10,10)}
   else if(ic==='house'||ic==='hall')house(g,x,y+12,ic==='hall'?'#f4efe6':'#3fa9f5',.42);
   else if(ic==='train'){g.fillStyle='#e8433a';R(g,x-13,y-8,22,14,3);g.fill();g.fillRect(x-13,y-14,10,8);g.fillStyle='#2b3440';C(g,x-8,y+8,3.5);C(g,x+4,y+8,3.5)}
+  else if(ic==='sled'||ic==='sled2'||ic==='sled3'||ic==='cart'||ic==='cart2'||ic==='cart3'){const m=ic.startsWith('sled')?'sled':'cart',t=+(ic.slice(-1))||1;
+    drawHauler(g,{x:x+4,y:y+10,fx:1,r:m,stack:[{t:m==='sled'?'meat':'log'},{t:m==='sled'?'meat':'log'},{t:m==='sled'?'meat':'log'}],walk:0,moving:false,_t:t})}
+  else if(ic==='net'){g.strokeStyle='#5a6b7c';g.lineWidth=1.5;for(let k=-10;k<=10;k+=5){g.beginPath();g.moveTo(x+k,y-11);g.lineTo(x+k*.6,y+11);g.stroke();g.beginPath();g.moveTo(x-11,y+k);g.lineTo(x+11,y+k);g.stroke()}icon(g,'fish',x,y,.9)}
   else if(ic==='flag'){g.fillStyle='#6b4426';g.fillRect(x-7,y-13,3,26);g.fillStyle='#e8433a';T(g,x-4,y-13,x+11,y-7,x-4,y-1)}
   else person(g,{x,y:y+13,fx:0,fy:1,moving:false},PAL[ic]||PAL.cashier);
 }
@@ -606,7 +620,7 @@ function hit(s,by,dmg=1){
   s.hp-=dmg;s.flash=.15;sfx('hit');if(s.hp>0)return;
   s.alive=false;s.rt=s.respawn;if(s.dropT==='meat')mprog('kill',1);
   for(let i=0;i<s.drop;i++)if(!addItem(by,s.dropT,s.x,s.y-14))ground.push({t:s.dropT,x:s.x+rnd(-16,16),y:s.y+rnd(-8,10)});
-  if(ground.length>40)ground.splice(0,ground.length-40);
+  if(ground.length>240)ground.splice(0,ground.length-240);
 }
 function moveTo(o,tx,ty,sp,dt,r=4){
   const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);
@@ -705,7 +719,7 @@ const PR=[{id:'eggs',t:'egg',x:310,y:230,req:'farm',rate:2.5,cap:12,lab:'Huevos'
 const PENS=[{x:310,y:130,kind:'coop',req:'farm',an:[]},{x:430,y:130,kind:'goats',req:'farm',an:[]}];
 const ROCKPOS=[[-225,360,'iron'],[-150,400,'iron'],[-225,480,'iron'],[-150,540,'iron'],[-225,620,'iron'],[-75,360,'coal'],[-30,440,'coal'],[-75,520,'coal'],[-30,600,'coal'],[-75,680,'coal']];
 const TBLPOS=[[1100,430],[1190,430],[1280,430],[1100,560],[1190,560],[1280,560]];
-const BARRA={x:1060,y:660,st:{}},SAFE={x:400,y:500,cash:0,billT:0},BONF={x:470,y:450,fuel:40},TOWER2={x:120,y:500};
+const BARRA={x:1060,y:660,st:{}},SAFE={x:300,y:430,cash:0,billT:0},BONF={x:470,y:450,fuel:40},TOWER2={x:120,y:500};
 const ZONES=[{id:'forest',r:[20,300,250,1150],n:'Bosque'},{id:'lake',r:[770,300,1020,1150],n:'Lago'},{id:'farm',r:[250,40,770,300],n:'Granja'},{id:'mine',r:[-260,300,20,1150],n:'Mina'},
   {id:'resto',r:[1020,300,1300,720],n:'Restaurante'},{id:'port',r:[1020,720,1300,1150],n:'Puerto'},{id:'town',r:[-260,-260,1300,40],n:'Pueblo'}];
 let rocks=[],tables=[],guests=[],guestT=3,storm=false,stormT=60,stormLeft=0,frozenWarn=false,wolfT=40,night=0;
@@ -737,6 +751,16 @@ function chopNear(w,list,dt,dmg){if(!w.tgt||!w.tgt.alive)w.tgt=nearest(list,w);i
   if(moveTo(w,w.tgt.x+(w.x<w.tgt.x?-22:22),w.tgt.y+6,75,dt,6)){w.fx=Math.sign(w.tgt.x-w.x)||1;w.fy=.2;w.t-=dt;if(w.t<=0){w.t=.5;w.swing=.22;w.tool='axe';hit(w.tgt,w,dmg)}}return true}
 function roleExtra(w,dt,hw){
   const r=w.r,home=()=>moveTo(w,hw[0],hw[1],70,dt);
+  if((r==='courier'||r==='roomwaiter')&&w.mode==='haul'){idleHaul(w,dt);return true}
+  if(r==='sled'||r==='cart'){const res=WK[w.k].res;
+    if(w.mode!=='deliver'){let gi=null,gd=1e9;if(w.stack.length<capOf(w))for(const it of ground)if(res.includes(it.t)){const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}
+      if(!gi){if(w.stack.length)w.mode='deliver';else home();return true}
+      if(moveTo(w,gi.x,gi.y,75+45*hTier(r),dt,4))for(const t of res)pickGround(w,t);
+      if(w.stack.length>=capOf(w))w.mode='deliver';return true}
+    const it=w.stack[w.stack.length-1];if(!it){w.mode='gather';return true}const f=trFor(it.t);if(!f){w.stack.pop();return true}
+    const pd=f.slot===2?f.t.in2P:f.t.inP;
+    if(moveTo(w,pd.x,pd.y,75+45*hTier(r),dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;const sl=f.slot===2?'in2':'in';if(f.t[sl]<CAPP&&removeTo(w,it.t,pd))f.t[sl]++;else if(f.t[sl]>=CAPP){const g2=trFor(it.t);if(g2&&g2.t!==f.t)return true}}}
+    return true}
   if(r==='farmer'||r==='sailor'){
     if(w.mode==='gather'){if(w.stack.length>=capOf(w)){w.mode='deliver';return true}
       const lack=t=>{const f=trFor(t);return f?(f.slot===2?f.t.in2:f.t.in)+w.stack.filter(i=>i.t===t).length:99};
@@ -764,7 +788,7 @@ function roleExtra(w,dt,hw){
     const rem=waiting.flatMap(t=>t.guest.need);for(const it of w.stack){const k=rem.indexOf(it.t);if(k>=0)rem.splice(k,1)}
     if(w.mode!=='serve'){
       const fromB=rem.find(t=>(BARRA.st[t]||0)>0),src=fromB?null:TR.find(t=>built(t)&&t.out>0&&rem.includes(t.outT));
-      if(w.stack.length>=capOf(w)||(!fromB&&!src)){if(w.stack.length)w.mode='serve';else home();return true}
+      if(w.stack.length>=capOf(w)||(!fromB&&!src)){if(w.stack.length)w.mode='serve';else if(!idleHaul(w,dt))home();return true}
       const pd=fromB?BARRA:src.outP;
       if(moveTo(w,pd.x,pd.y,85,dt,8)){w.t-=dt;if(w.t<=0){w.t=.12;if(fromB){if(addItem(w,fromB,pd.x,pd.y))BARRA.st[fromB]--}else if(addItem(w,src.outT,pd.x,pd.y))src.out--}}
       return true}
@@ -782,7 +806,7 @@ function roleExtra(w,dt,hw){
       let src=null;
       for(const t in rem){if(rem[t]<=0)continue;const tr=TR.find(x=>built(x)&&x.outT===t&&x.out>0);if(tr){src={p:tr.outP,t,take:()=>tr.out--};break}
         const c=CO.find(c=>built(c)&&c.t===t&&c.stock>0);if(c){src={p:c.shelfP,t,take:()=>c.stock--};break}}
-      if(!src){if(w.stack.length)w.mode='deliver';else home();return true}
+      if(!src){if(w.stack.length)w.mode='deliver';else if(!idleHaul(w,dt))home();return true}
       if(moveTo(w,src.p.x,src.p.y,90,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(addItem(w,src.t,src.p.x,src.p.y))src.take()}}
       return true}
     if(!w.stack.length){w.mode='fetch';return true}
@@ -870,7 +894,15 @@ function drawTowerAt(g,o){
   g.fillStyle='#8d6238';g.fillRect(x-22,y-74,3,18);g.fillRect(x+19,y-74,3,18);
   g.fillStyle='#b5442e';T(g,x-28,y-72,x,y-92,x+28,y-72);g.fillStyle='#f6f9fd';T(g,x-12,y-84,x,y-92,x+12,y-84);
 }
-function drawSafe(g){const x=SAFE.x,y=SAFE.y-30;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+26,20,6);g.fillStyle='#4f5761';R(g,x-16,y-4,32,30,5);g.fill();g.fillStyle='#6b7480';R(g,x-16,y-8,32,28,5);g.fill();
+function drawSafe(g){const x=SAFE.x,y=SAFE.y-34;
+  g.fillStyle='rgba(40,70,110,.22)';E(g,x,y+6,56,10);
+  g.fillStyle='#c9ced6';g.fillRect(x-50,y-56,100,58);g.fillStyle='#e9edf2';g.fillRect(x-54,y-6,108,8);
+  g.fillStyle='#f4f6f8';for(const k of[-38,-14,14,38])g.fillRect(x+k-5,y-52,10,46);
+  g.fillStyle='#7b8794';T(g,x-60,y-56,x,y-90,x+60,y-56);g.fillStyle='#f6f9fd';T(g,x-34,y-72,x,y-90,x+34,y-72);
+  g.fillStyle='#2f4f7a';R(g,x-30,y-70,60,13,3);g.fill();txt(g,'BANCO',x,y-63,10,'#ffd34d');
+  g.fillStyle='#5a3a22';R(g,x-10,y-28,20,28,3);g.fill();
+  if(SAFE.cash>0)txt(g,'$'+fmt(SAFE.cash),x,y-104,13,'#ffe27a')}
+function drawSafeOld(g){const x=SAFE.x,y=SAFE.y-30;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+26,20,6);g.fillStyle='#4f5761';R(g,x-16,y-4,32,30,5);g.fill();g.fillStyle='#6b7480';R(g,x-16,y-8,32,28,5);g.fill();
   g.fillStyle='#ffd34d';C(g,x,y+6,6);g.fillStyle='#4f5761';C(g,x,y+6,3);if(SAFE.cash>0)txt(g,'$'+fmt(SAFE.cash),x,y-18,12,'#ffe27a')}
 function drawBonfire(g){const x=BONF.x,y=BONF.y-26,on=BONF.fuel>0;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+16,26,7);
   g.fillStyle='#8d96a1';for(let i=0;i<8;i++){const a=i*.785;C(g,x+Math.cos(a)*18,y+10+Math.sin(a)*7,4.5)}
@@ -880,6 +912,18 @@ function drawBonfire(g){const x=BONF.x,y=BONF.y-26,on=BONF.fuel>0;g.fillStyle='r
 function drawBoat(g){const x=boat.x,y=900;g.fillStyle='rgba(20,50,90,.25)';E(g,x,y+5,46,8);g.fillStyle='#1f4e8c';g.beginPath();g.moveTo(x-46,y-14);g.lineTo(x+40,y-14);g.lineTo(x+30,y+4);g.lineTo(x-40,y+4);g.closePath();g.fill();
   g.fillStyle='#f4f7fb';R(g,x-6,y-40,24,26,3);g.fill();g.fillStyle='#bfe0f2';g.fillRect(x-2,y-34,16,6);g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.moveTo(x-30,y-14);g.lineTo(x-30,y-52);g.lineTo(x-10,y-30);g.stroke();
   if(boat.st==='unload'){icon(g,'crab',x-24,y-22,.8);icon(g,'salmon',x+28,y-22,.8)}}
+function drawHauler(g,w){
+  const t=w._t||hTier(w.r),x=w.x,y=w.y,s=(w.fx||0)<0?-1:1,n=Math.min(w.stack.length,14);
+  g.save();g.translate(x,y);g.scale(s,1);g.fillStyle='rgba(40,70,110,.2)';E(g,-6,2,30,7);
+  const cargo=(cx,cy)=>{for(let i=0;i<n;i++)slab(g,w.stack[i].t,cx+(i%2)*14-7,cy-Math.floor(i/2)*4.2)};
+  if(t===1){g.fillStyle='#8d6238';g.fillRect(-36,-4,30,4);g.strokeStyle='#5a3a22';g.lineWidth=2;g.beginPath();g.moveTo(-38,-2);g.quadraticCurveTo(-42,-2,-40,-8);g.moveTo(-6,-2);g.lineTo(2,-10);g.stroke();cargo(-21,-8);
+    g.restore();person(g,{x:x+s*10,y,fx:s,fy:.2,walk:w.walk,moving:w.moving},PAL[w.r==='sled'?'hunter':'lumber']);return}
+  if(t===2){g.fillStyle='#3a3f46';g.fillRect(-34,-2,56,3);g.fillStyle='#e8433a';R(g,-28,-16,46,14,6);g.fill();g.fillStyle='#bfe0f2';T(g,10,-16,18,-26,20,-16);g.fillStyle='#2b3440';R(g,-30,-24,22,8,3);g.fill();cargo(-19,-28);
+    person(g,{x:2,y:-12,fx:1,fy:.2,moving:false},PAL[w.r==='sled'?'hunter':'lumber'])}
+  else{g.fillStyle='#2b3440';C(g,-24,0,6);C(g,14,0,6);g.fillStyle=w.r==='sled'?'#f4f7fb':'#3dae5c';R(g,-38,-30,40,28,4);g.fill();g.fillStyle=w.r==='sled'?'#3fa9f5':'#2f8f4e';g.fillRect(-38,-14,40,4);
+    g.fillStyle='#e8433a';R(g,2,-26,22,24,5);g.fill();g.fillStyle='#bfe0f2';R(g,8,-22,12,9,2);g.fill();cargo(-18,-34)}
+  g.restore();
+}
 function drawDog(g,d,k=1){g.save();g.translate(d.x,d.y);g.scale(k*(d.fx>=0?1:-1),k);g.fillStyle='rgba(40,70,110,.18)';E(g,0,0,10,3.5);const l=d.moving?Math.sin(now*16)*1.5:0;
   g.fillStyle='#7a4f2c';g.fillRect(-7,-6+l,2.5,6-l);g.fillRect(4,-6-l,2.5,6+l);g.fillStyle='#b5753f';E(g,0,-8,9,5);C(g,8,-12,4.5);g.fillStyle='#7a4f2c';E(g,6.5,-15,2,3.5);g.fillStyle='#22222a';C(g,11.5,-12,1.2);
   g.strokeStyle='#b5753f';g.lineWidth=2;g.beginPath();g.moveTo(-8,-9);g.lineTo(-12,-14);g.stroke();g.restore()}
@@ -974,7 +1018,7 @@ function updatePlayer(dt){
     if(rk&&P.mineT<=0){P.mineT=.34;P.swing=.22;P.tool='axe';if(!P.moving){P.fx=Math.sign(rk.x-P.x)||1;P.fy=.2}hit(rk,P,U.drill?3:U.pick?2:1)}}
   // pescar
   for(const h of holes)h.on=false;
-  if(U.lake)for(const h of holes)if(dist(P,h)<24&&P.stack.length<capOf(P)){h.on=true;h.p+=dt/1.3;if(h.p>=1){h.p=0;addItem(P,'fish',h.x,h.y)}}
+  if(U.lake)for(const h of holes)if(dist(P,h)<24&&P.stack.length<capOf(P)){h.on=true;h.p+=dt/1.3;if(h.p>=1){h.p=0;for(let k=0;k<(U.net?3:1);k++)addItem(P,'fish',h.x,h.y)}}
   pickGround(P);
   // estaciones
   P.dropT-=dt;
@@ -1007,10 +1051,11 @@ function updateWorker(w,dt){
   const hw=WK[w.k].home;
   if(roleExtra(w,dt,hw))return;
   if(w.r==='waiter'){
+    if(w.mode==='haul'){idleHaul(w,dt);return}
     if(w.mode!=='deliver'){
       if(!w.tgt||(w.tgt.out===0&&!w.stack.length)){let best=null;for(const t of TR){if(!built(t)||!t.out)continue;const c=CO.find(c=>c.t===t.outT);if(c&&built(c)&&c.stock<CAPS&&(!best||t.out>best.out))best=t}w.tgt=best;
         if(!best){const vn=vehNeed();for(const t of TR)if(built(t)&&t.out>0&&(vn[t.outT]||0)>w.stack.filter(i=>i.t===t.outT).length&&!CO.some(c=>c.t===t.outT&&built(c))){w.tgt=t;break}}}
-      if(!w.tgt){if(w.stack.length)w.mode='deliver';else moveTo(w,hw[0],hw[1],70,dt);return}
+      if(!w.tgt){if(w.stack.length)w.mode='deliver';else if(!idleHaul(w,dt))moveTo(w,hw[0],hw[1],70,dt);return}
       if(moveTo(w,w.tgt.outP.x,w.tgt.outP.y,80,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;const noC=!CO.some(c=>c.t===w.tgt.outT&&built(c));if(w.tgt.out>0&&w.stack.length<capOf(w)&&(!noC||w.stack.filter(i=>i.t===w.tgt.outT).length<(vehNeed()[w.tgt.outT]||0))){w.tgt.out--;addItem(w,w.tgt.outT,w.tgt.outP.x,w.tgt.outP.y)}else{w.mode='deliver';w.tgt=null}}}
     }else{
       if(!w.stack.length){w.mode='fetch';return}
@@ -1029,7 +1074,7 @@ function updateWorker(w,dt){
     if(w.r==='fisher'){
       if(!w.tgt||dist(P,w.tgt)<30)w.tgt=holes.filter(h=>dist(P,h)>=30).sort((a,b)=>dist(a,w)-dist(b,w))[0]||null;
       if(!w.tgt){moveTo(w,hw[0],hw[1],70,dt);return}
-      if(moveTo(w,w.tgt.x+14,w.tgt.y+4,75,dt,3)){w.fx=-1;w.fy=.2;w.tgt.on=true;w.t+=dt/1.4;if(w.t>=1){w.t=0;addItem(w,'fish',w.tgt.x,w.tgt.y)}}
+      if(moveTo(w,w.tgt.x+14,w.tgt.y+4,75,dt,3)){w.fx=-1;w.fy=.2;w.tgt.on=true;w.t+=dt*(U.fishboat?2:1)/1.4;if(w.t>=1){w.t=0;for(let k=0;k<(U.net?3:1);k++)addItem(w,'fish',w.tgt.x,w.tgt.y)}}
       return;
     }
     if(w.stack.length<capOf(w)){let gi=null,gd=320;for(const it of ground)if(it.t===raw){const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}if(gi){moveTo(w,gi.x,gi.y,85,dt,4);return}}
@@ -1039,7 +1084,19 @@ function updateWorker(w,dt){
     const hw2=hun?weapon():null,hd=hun?(U.hunterRifle?2:1):1;
     if(hun&&hw2.gun){if(moveTo(w,w.tgt.x,w.tgt.y,75,dt,hw2.r-25)){w.fx=Math.sign(w.tgt.x-w.x)||1;w.fy=.2;w.t-=dt;if(w.t<=0){w.t=hw2.rate*1.5;w.swing=.22;w.tool=hw2.gun;shoot(w,w.tgt,hw2.dmg*hd,hw2.gun)}}}
     else if(moveTo(w,w.tgt.x+(w.x<w.tgt.x?-1:1)*(w.tgt.sp?20*SP[w.tgt.sp].s:20),w.tgt.y+6,75,dt,6)){w.fx=Math.sign(w.tgt.x-w.x)||1;w.fy=.2;w.t-=dt;if(w.t<=0){const cs=w.r==='lumber'&&U.chainsaw;w.t=cs?.4:hun?weapon().rate*1.5:.55;w.swing=.22;w.tool='axe';hit(w.tgt,w,cs?2:hun?weapon().dmg*hd:1)}}
-  }else deliverAny(w,dt);
+  }else{const dp=DEPOT[raw];if(dp&&U[dp.need]&&hasT(w,raw))dropDepot(w,dp,raw,dt);else deliverAny(w,dt)}
+}
+function dropDepot(w,dp,raw,dt){
+  if(moveTo(w,dp.x,dp.y,75,dt,10)){w.t-=dt;if(w.t<=0){w.t=.06;let i=w.stack.length-1;while(i>=0&&w.stack[i].t!==raw)i--;if(i<0){w.mode='gather';return}
+    w.stack.splice(i,1);const gx=dp.x+rnd(-16,16),gy=dp.y+rnd(-10,12);ground.push({t:raw,x:gx,y:gy});flyers.push({k:'i',t:raw,x0:w.x,y0:w.y-30,to:{x:gx,y:gy+6},t0:now,d:.2})}}
+  if(!hasT(w,raw))w.mode='gather';
+}
+function idleHaul(w,dt){
+  if(w.mode==='haul'){deliverAny(w,dt);w.mode=w.stack.length?'haul':'fetch';return true}
+  let gi=null,gd=1e9;if(w.stack.length<capOf(w))for(const it of ground){if(!trFor(it.t))continue;const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}
+  if(!gi){if(w.stack.length){w.mode='haul';return true}return false}
+  if(moveTo(w,gi.x,gi.y,90,dt,4))pickGround(w);
+  if(w.stack.length>=capOf(w))w.mode='haul';return true;
 }
 function newCustomer(c){const pal=CUST[Math.floor(Math.random()*CUST.length)];return{c,x:c.x+rnd(-24,24),y:c.d>0?1385:-480,fx:0,fy:-c.d,walk:0,moving:true,stack:[],pal,want:1+Math.floor(Math.random()*4),got:0,arr:false,st:0,side:Math.random()<.5?-1:1}}
 function updateCounters(dt){
@@ -1077,9 +1134,9 @@ function updateBears(dt,lvl){
 }
 function updateSources(dt){
   for(const d of deer){
-    if(!d.alive){d.rt-=dt;if(d.rt<=0)Object.assign(d,{alive:true,hp:d.max,grow:0,x:rnd(300,740),y:rnd(340,520),wt:0});continue}
+    if(!d.alive){d.rt-=dt;if(d.rt<=0)Object.assign(d,{alive:true,hp:d.max,grow:0,x:rnd(380,740),y:rnd(340,520),wt:0});continue}
     d.grow=Math.min(1,d.grow+dt*2.5);d.flash-=dt;d.mv=false;
-    if(d.flash<=0){d.wt-=dt;if(d.wt<=0){d.tx=clamp(d.x+rnd(-80,80),300,740);d.ty=clamp(d.y+rnd(-60,60),340,525);d.wt=rnd(2,5)}
+    if(d.flash<=0){d.wt-=dt;if(d.wt<=0){d.tx=clamp(d.x+rnd(-80,80),380,740);d.ty=clamp(d.y+rnd(-60,60),340,525);d.wt=rnd(2,5)}
       const dx=d.tx-d.x,dy=d.ty-d.y,q=Math.hypot(dx,dy);if(q>2){const v=SP[d.sp].v;d.x+=dx/q*v*dt;d.y+=dy/q*v*dt;if(Math.abs(dx)>1)d.dir=dx>0?1:-1;d.mv=true}}
   }
   for(const t of trees){if(!t.alive){t.rt-=dt;if(t.rt<=0){t.alive=true;t.hp=t.max;t.grow=0}continue}t.grow=Math.min(1,t.grow+dt*2);t.flash-=dt}
@@ -1128,7 +1185,8 @@ function render(){
   for(const c of CO)if(built(c)){pad(g,c.shelfP,c.t,'Estante',0,dist(P,c.shelfP)<28,c.d>0);pad(g,c.cajaP,'$','Caja',0,dist(P,c.cajaP)<30,c.d>0)}
   for(const p of PR)if(built(p))pad(g,p,p.t,p.lab,p.stock,dist(P,p)<28);
   if(U.resto){pad(g,BARRA,'steak','Barra',0,dist(P,BARRA)<30);let k=0;for(const t of DISH)for(let i=0;i<Math.min(BARRA.st[t]||0,10);i++,k++)slab(g,t,BARRA.x-8+(k%2)*16,BARRA.y+9-Math.floor(k/2)*4.2)}
-  if(U.banker)pad(g,SAFE,'$','Caja fuerte',0,dist(P,SAFE)<32);
+  if(U.banker)pad(g,SAFE,'$','Banco',0,dist(P,SAFE)<32);
+  for(const k in DEPOT){const d=DEPOT[k];if(U[d.need])pad(g,d,k,d.lab,0,false)}
   if(U.bonfire)pad(g,BONF,'log','Hoguera',0,dist(P,BONF)<30);
   drawBelts(g);
   for(const V of VEH)if(U[V.req])pad(g,V.pad,'truck',V.kind==='truck'?'Muelle':V.kind==='ship'?'Exportación':'Andén',0,dist(P,V.pad)<32);
@@ -1143,7 +1201,7 @@ function render(){
   const pp=(gg,o)=>person(gg,o,o.pal);
   for(const c of CO)for(const cu of c.q)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
   for(const cu of leaving)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
-  for(const w of workers){w.pal=PAL[w.r];add(w.y,pp,w)}
+  for(const w of workers){w.pal=PAL[w.r];add(w.y,w.r==='sled'||w.r==='cart'?drawHauler:pp,w)}
   P.pal=PAL.player;add(P.y,pp,P);
   for(const b of bears)add(b.y,drawBear,b);
   if(U.tower)add(TOWER.y,drawTower,null);
