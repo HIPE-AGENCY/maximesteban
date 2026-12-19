@@ -924,7 +924,7 @@ function updateStages(dt){
     else if(boat.st==='out'){boat.x+=150*dt;if(boat.x>=1620){boat.st='away';boat.t=U.boat2?10:20}}}
   // restaurante
   if(U.resto){guestT-=dt;const free=tables.slice(0,tablesOn()).filter(t=>!t.guest&&!t.dirty);
-    if(guestT<=0&&free.length){guestT=rnd(3,6);const tb=free[Math.floor(Math.random()*free.length)],av=DISH.filter(t=>(t!=='smoked'||U.lake)&&(t!=='tortilla'||U.farm)),need=[];
+    if(guestT<=0&&free.length){guestT=rnd(3,6);const tb=free[Math.floor(Math.random()*free.length)],av0=DISH.filter(t=>(t!=='smoked'||U.lake)&&(t!=='tortilla'||U.farm)),avl=av0.filter(t=>(BARRA.st[t]||0)+(CO.find(c=>c.t===t)||{stock:0}).stock>0),av=Math.random()<.75&&avl.length?avl:av0,need=[];
       for(let i=0,n=1+(Math.random()<.5?1:0);i<n;i++)need.push(av[Math.floor(Math.random()*av.length)]);
       const gu={x:1200,y:1250,wp:[{x:800,y:1262},{x:800,y:1320}],fx:-1,fy:0,walk:0,moving:true,stack:[],pal:CUST[Math.floor(Math.random()*CUST.length)],tb,need,full:need.slice(),st:'walk',eat:0};tb.guest=gu;guests.push(gu)}
     for(let i=guests.length-1;i>=0;i--){const gu=guests[i],tb=gu.tb;
@@ -1160,10 +1160,10 @@ function updateWorker(w,dt){
       if(!w.tgt||!w.tgt.out){w.tgt=w.stack.length<capOf(w)?waiterPick(w):null}
       if(!w.tgt){if(w.stack.length)w.mode='deliver';else if(!idleHaul(w,dt))moveTo(w,hw[0],hw[1],70,dt);return}
       if(moveTo(w,w.tgt.outP.x,w.tgt.outP.y,85,dt,8)){w.t-=dt;if(w.t<=0){w.t=.08;
-        const ot=w.tgt.outT;if(w.tgt.out>0&&w.stack.length<capOf(w)&&w.stack.filter(i=>i.t===ot).length<needOf(ot)&&addItem(w,ot,w.tgt.outP.x,w.tgt.outP.y))w.tgt.out--;else{w.mode='deliver';w.tgt=null}}}
+        const ot=w.tgt.outT,lim=w.tgt.shelf?12-(BARRA.st[ot]||0):needOf(ot);if(w.tgt.shelf)w.toBarra=true;if(w.tgt.out>0&&w.stack.length<capOf(w)&&w.stack.filter(i=>i.t===ot).length<lim&&addItem(w,ot,w.tgt.outP.x,w.tgt.outP.y))w.tgt.out--;else{w.mode='deliver';w.tgt=null}}}
     }else{
-      if(!w.stack.length){w.mode='fetch';return}
-      const ty=w.stack[w.stack.length-1].t,d=waiterDest(ty);
+      if(!w.stack.length){w.mode='fetch';w.toBarra=false;return}
+      const ty=w.stack[w.stack.length-1].t,d=w.toBarra&&DISH.includes(ty)?{p:BARRA,put:()=>BARRA.st[ty]=(BARRA.st[ty]||0)+1}:waiterDest(ty);
       if(!d){w.wt=(w.wt||0)+dt;if(w.wt>6){w.mode='haul';w.wt=0}else moveTo(w,hw[0],hw[1],70,dt);return}
       w.wt=0;if(moveTo(w,d.p.x,d.p.y,85,dt,8)){w.t-=dt;if(w.t<=0){w.t=.08;if(removeTo(w,ty,d.p.to||d.p))d.put()}}
     }
@@ -1196,6 +1196,7 @@ function dropDepot(w,dp,raw,dt){
   if(!hasT(w,raw))w.mode='gather';
 }
 function needOf(t,vn){const c=CO.find(c=>c.t===t&&built(c));let n=c?CAPS-c.stock:0;if(U.resto&&DISH.includes(t))n=Math.max(n,12-(BARRA.st[t]||0));return Math.max(n,(vn||vehNeed())[t]||0)}
+const SHELF=CO.map(c=>({c,outP:c.shelfP,outT:c.t,shelf:true,get out(){return c.stock},set out(v){c.stock=v}}));
 function waiterPick(w){let best=null,bs=0;const vn=vehNeed();
   for(const t of TR){if(!built(t)||!t.out||workers.some(o=>o!==w&&o.r==='waiter'&&o.tgt===t))continue;
     const c=CO.find(c=>c.t===t.outT&&built(c));let need=0;
@@ -1203,6 +1204,8 @@ function waiterPick(w){let best=null,bs=0;const vn=vehNeed();
     if(U.resto&&DISH.includes(t.outT))need=Math.max(need,(12-(BARRA.st[t.outT]||0))*1.5);
     need=Math.max(need,(vn[t.outT]||0)*2);
     if(need<=0)continue;const sc=need*Math.min(t.out,capOf(w))/(1+dist(w,t.outP)/150);if(sc>bs){bs=sc;best=t}}
+  if(U.resto)for(const sh of SHELF){if(!built(sh.c)||!DISH.includes(sh.outT)||sh.out<1||workers.some(o=>o!==w&&o.tgt===sh))continue;
+    const need=12-(BARRA.st[sh.outT]||0);if(need<=0)continue;const sc=need*1.2*Math.min(sh.out,need)/(1+dist(w,sh.outP)/150);if(sc>bs){bs=sc;best=sh}}
   return best}
 function waiterDest(ty){
   const c=CO.find(c=>c.t===ty&&built(c)),V=VEH.find(V=>V.v&&V.v.state==='wait'&&V.v.need[ty]>0);
