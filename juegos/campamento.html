@@ -848,10 +848,10 @@ function roleExtra(w,dt,hw){
   if(r==='roomwaiter'){const waiting=tables.filter(t=>t.guest&&t.guest.st==='order'&&t.guest.need.length);
     const rem=waiting.flatMap(t=>t.guest.need);for(const it of w.stack){const k=rem.indexOf(it.t);if(k>=0)rem.splice(k,1)}
     if(w.mode!=='serve'){
-      const fromB=rem.find(t=>(BARRA.st[t]||0)>0),src=fromB?null:TR.find(t=>built(t)&&t.out>0&&rem.includes(t.outT));
+      const fromB=rem.find(t=>(BARRA.st[t]||0)>0),trS=fromB?null:TR.find(t=>built(t)&&t.out>0&&rem.includes(t.outT)),coS=fromB||trS?null:CO.find(c=>built(c)&&c.stock>0&&rem.includes(c.t)),src=trS||coS;
       if(w.stack.length>=capOf(w)||(!fromB&&!src)){if(w.stack.length)w.mode='serve';else if(!idleHaul(w,dt))home();return true}
-      const pd=fromB?BARRA:src.outP;
-      if(moveTo(w,pd.x,pd.y,85,dt,8)){w.t-=dt;if(w.t<=0){w.t=.12;if(fromB){if(addItem(w,fromB,pd.x,pd.y))BARRA.st[fromB]--}else if(addItem(w,src.outT,pd.x,pd.y))src.out--}}
+      const pd=fromB?BARRA:trS?trS.outP:coS.shelfP;
+      if(moveTo(w,pd.x,pd.y,85,dt,8)){w.t-=dt;if(w.t<=0){w.t=.12;if(fromB){if(addItem(w,fromB,pd.x,pd.y))BARRA.st[fromB]--}else if(trS){if(trS.out>0&&addItem(w,trS.outT,pd.x,pd.y))trS.out--}else if(coS.stock>0&&addItem(w,coS.t,pd.x,pd.y))coS.stock--}}
       return true}
     if(!w.stack.length){w.mode='fetch';return true}
     const tb=waiting.filter(t=>t.guest.need.some(n=>hasT(w,n))).sort((a,b)=>dist(a,w)-dist(b,w))[0];
@@ -929,7 +929,7 @@ function updateStages(dt){
       const gu={x:1200,y:1250,wp:[{x:800,y:1262},{x:800,y:1320}],fx:-1,fy:0,walk:0,moving:true,stack:[],pal:CUST[Math.floor(Math.random()*CUST.length)],tb,need,full:need.slice(),st:'walk',eat:0};tb.guest=gu;guests.push(gu)}
     for(let i=guests.length-1;i>=0;i--){const gu=guests[i],tb=gu.tb;
       if(gu.st==='walk'){if(gu.wp.length){if(moveTo(gu,gu.wp[0].x,gu.wp[0].y,100,dt,5))gu.wp.shift()}else if(moveTo(gu,tb.x,tb.y+26,70,dt,3)){gu.st='order';gu.fx=0;gu.fy=-1}}
-      else if(gu.st==='order'){if(!gu.need.length){gu.st='eat';gu.eat=3.5}}
+      else if(gu.st==='order'){gu.wait=(gu.wait||0)+dt;if(!gu.need.length){gu.st='eat';gu.eat=3.5}else if(gu.wait>60){tb.guest=null;gu.st='leave';floats.push({s:'Se ha cansado de esperar',x:tb.x,y:tb.y-34,t:0})}}
       else if(gu.st==='eat'){gu.eat-=dt;if(gu.eat<=0){let v=0;for(const t of gu.full)v+=ITEMS[t].price;v=Math.round(v*1.6*IM()*PM());tb.cash+=v;tb.dirty=true;tb.guest=null;
         floats.push({s:'+$'+fmt(v)+' con propina',x:tb.x,y:tb.y-34,t:0});gu.st='leave';mprog('sell',gu.full.length)}}
       else{if(!gu.out)gu.out=[{x:800,y:1320},{x:800,y:1262},{x:1210,y:1262}];if(moveTo(gu,gu.out[0].x,gu.out[0].y,100,dt,5)){gu.out.shift();if(!gu.out.length)guests.splice(i,1)}}}}
