@@ -213,6 +213,7 @@ const UNL=[
   {id:'coop2',l:5,cost:1900,n:'Más gallinas y cabras',ic:'chicken',x:300,y:1600,need:'farm'},
   {id:'logtruck',l:5,cost:2000,n:'Camión maderero',ic:'cart2',x:120,y:960,need:'cart'},
   {id:'bankbike',l:5,cost:2300,n:'Banquero en moto',ic:'bankbike',x:465,y:1332,need:'banker'},
+  {id:'trader',l:5,cost:2400,n:'Furgoneta de sobras',ic:'van',x:600,y:1262},
   {id:'farmer',l:5,cost:2100,n:'Granjero',ic:'farmer',x:390,y:1600,need:'farm'},
   {id:'waiter3',l:5,cost:2400,n:'Camarero 3',ic:'waiter',x:395,y:1330,need:'farm'},
   {id:'mine',l:6,cost:2800,n:'Mina helada',ic:'pick',x:40,y:640,need:'forest'},
@@ -238,6 +239,7 @@ const UNL=[
   {id:'bonfire',l:8,cost:9500,n:'Hoguera central',ic:'fire',x:880,y:1262},
   {id:'stoker',l:8,cost:10500,n:'Fogonero',ic:'stoker',x:960,y:1262,need:'bonfire'},
   {id:'generator',l:8,cost:11500,n:'Generador',ic:'gear',x:820,y:1262,need:'bonfire'},
+  {id:'trader2',l:8,cost:9000,n:'Furgoneta grande',ic:'van',x:600,y:1262,need:'trader'},
   {id:'cranetruck',l:8,cost:11000,n:'Camión con grúa',ic:'cart3',x:120,y:960,need:'logtruck'},
   {id:'instantbank',l:8,cost:12000,n:'Banca instantánea',ic:'transfer',x:465,y:1332,need:'autobank'},
   {id:'boots',l:8,cost:12500,n:'Botas de hielo',ic:'boots',x:400,y:450,need:'parka'},
@@ -264,7 +266,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[600,610],res:['meat']},cart:{cap:1,home:[225,700],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[600,610],res:['meat']},cart:{cap:1,home:[225,700],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -277,8 +279,8 @@ const costOf=u=>Math.round(u.cost*CM()*(u.rep?1.6**(U[u.id]||0):1));
 const PM=()=>1+.1*(U.price||0);
 const built=o=>!o.req||!!U[o.req];
 const bagCap=()=>8+(U.bag1?4:0)+(U.bag2?4:0)+(U.bag3?8:0)+(U.bag4?8:0)+(U.bag5?16:0);
-const hTier=k=>k==='farmer'?1:k==='banker'?2:k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
-const capOf=car=>car===P?bagCap():car.r==='sled'||car.r==='cart'?24*2**(hTier(car.r)-1):car.r==='farmer'&&U.milkcart?bagCap()*2:car.cap>0?bagCap():0;
+const hTier=k=>k==='trader'?3:k==='farmer'?1:k==='banker'?2:k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
+const capOf=car=>car===P?bagCap():car.r==='trader'?(U.trader2?64:32):car.r==='sled'||car.r==='cart'?24*2**(hTier(car.r)-1):car.r==='farmer'&&U.milkcart?bagCap()*2:car.cap>0?bagCap():0;
 const DEPOT={meat:{x:545,y:612,lab:'Depósito de carne',need:'sled',belt:'meatbelt',stock:0,bt:0,to:[0,1]},log:{x:300,y:612,lab:'Depósito de troncos',need:'cart',belt:'logbelt',stock:0,bt:0,to:[2]}};
 const depOn=d=>U[d.need]||U[d.belt];
 const weapon=()=>U.rifle?{r:190,rate:.5,dmg:3,gun:'rifle'}:U.bow?{r:135,rate:.38,dmg:1,gun:'bow'}:U.spear?{r:58,rate:.28,dmg:2}:{r:52,rate:.36,dmg:1};
@@ -581,6 +583,7 @@ function ticon(g,ic,x,y){
     drawHauler(g,{x:x+4,y:y+10,fx:1,r:m,stack:[{t:m==='sled'?'meat':'log'},{t:m==='sled'?'meat':'log'},{t:m==='sled'?'meat':'log'}],walk:0,moving:false,_t:t})}
   else if(ic==='bankbike')drawHauler(g,{x:x+4,y:y+10,fx:1,r:'banker',stack:[],walk:0,moving:false,_t:2});
   else if(ic==='transfer'){billIcon(g,x-6,y+4);billIcon(g,x+6,y-6);g.fillStyle='#ffd34d';T(g,x-2,y-14,x-8,y-1,x-1,y-3);T(g,x-1,y-3,x+5,y-6,x-3,y+7)}
+  else if(ic==='van')drawHauler(g,{x:x+8,y:y+12,fx:1,r:'trader',stack:[{t:'chair'},{t:'plank'}],walk:0,moving:false,_t:3});
   else if(ic==='net'){g.strokeStyle='#5a6b7c';g.lineWidth=1.5;for(let k=-10;k<=10;k+=5){g.beginPath();g.moveTo(x+k,y-11);g.lineTo(x+k*.6,y+11);g.stroke();g.beginPath();g.moveTo(x-11,y+k);g.lineTo(x+11,y+k);g.stroke()}icon(g,'fish',x,y,.9)}
   else if(ic==='flag'){g.fillStyle='#6b4426';g.fillRect(x-7,y-13,3,26);g.fillStyle='#e8433a';T(g,x-4,y-13,x+11,y-7,x-4,y-1)}
   else person(g,{x,y:y+13,fx:0,fy:1,moving:false},PAL[ic]||PAL.cashier);
@@ -833,6 +836,15 @@ function roleExtra(w,dt,hw){
     if(!tb){const it=w.stack[w.stack.length-1].t;if(moveTo(w,BARRA.x,BARRA.y,80,dt,8)&&removeTo(w,it,BARRA))BARRA.st[it]=(BARRA.st[it]||0)+1;return true}
     if(moveTo(w,tb.x,tb.y-26,85,dt,10)){w.t-=dt;if(w.t<=0){w.t=.15;const n=tb.guest.need.find(n=>hasT(w,n));if(n&&removeTo(w,n,tb))tb.guest.need.splice(tb.guest.need.indexOf(n),1)}}
     return true}
+  if(r==='trader'){const sp=U.trader2?200:150,cap=capOf(w);
+    if(w.mode!=='deliver'){if(w.stack.length>=cap){w.mode='deliver';return true}
+      const src=surplus(w);if(!src){if(w.stack.length)w.mode='deliver';else home();return true}
+      if(moveTo(w,src.p.x,src.p.y,sp,dt,10)){w.t-=dt;if(w.t<=0){w.t=.04;if(addItem(w,src.t,src.p.x,src.p.y))src.take()}}return true}
+    if(!w.stack.length){w.mode='gather';return true}
+    if(moveTo(w,SELL.x,SELL.y,sp,dt,10)){w.t-=dt;if(w.t<=0){w.t=.04;const t=w.stack[w.stack.length-1].t;
+      if(removeTo(w,t,SELL)){const v=Math.max(1,Math.round((ITEMS[t].price||RAWV[t]||3)*.5*IM()));earn(v);w.sold=(w.sold||0)+v}}
+      if(!w.stack.length&&w.sold){floats.push({s:'Sobras +$'+fmt(w.sold),x:SELL.x,y:SELL.y-40,t:0});popMoney();sfx('cash');w.sold=0}}
+    return true}
   if(r==='courier'){
     const vs=VEH.filter(V=>V.v&&V.v.state==='wait'),rem={};
     for(const V of vs)for(const t in V.v.need)rem[t]=(rem[t]||0)+Math.max(0,V.v.need[t]);
@@ -906,10 +918,15 @@ function updateStages(dt){
   rateT-=dt;if(rateT<=0){rateT=30;const inst=(earned-lastEarned)/30;lastEarned=earned;rate=rate?rate*.7+inst*.3:inst}
   if(U.hall){const day=new Date().toDateString();if(MS.day!==day)newMissions(day)}
 }
-function updateDog(dt){if(!U.dog)return;const d=DOGO;let tg=null,bd=260;
-  if(P.stack.length<capOf(P))for(const it of ground){const q=Math.hypot(it.x-P.x,it.y-P.y);if(q<bd){bd=q;tg=it}}
-  if(tg){if(moveTo(d,tg.x,tg.y,180,dt,6)){const i=ground.indexOf(tg);if(i>=0&&addItem(P,tg.t,tg.x,tg.y))ground.splice(i,1)}}
-  else if(Math.hypot(P.x-d.x,P.y-d.y)>46)moveTo(d,P.x-P.fx*30,P.y-P.fy*20+10,P.moving?190:120,dt,8);else d.moving=false}
+function updateDog(dt){if(!U.dog)return;const d=DOGO;
+  if(d.it){let dest=null,put=null;
+    if(P.stack.length<capOf(P)){dest=P;put=()=>addItem(P,d.it,d.x,d.y-8)}
+    else{const f=trFor(d.it);if(f){const sl=f.slot===2?'in2':'in';if(f.t[sl]<CAPP){dest=f.slot===2?f.t.in2P:f.t.inP;put=()=>{f.t[sl]++;return true}}}}
+    if(!dest){dest=SELL;put=()=>{const v=Math.max(1,Math.round((ITEMS[d.it].price||RAWV[d.it]||3)*.5*IM()));earn(v);floats.push({s:'+$'+v,x:SELL.x,y:SELL.y-30,t:0});return true}}
+    if(moveTo(d,dest.x,dest.y,190,dt,dest===P?20:10)){if(put())d.it=null}return}
+  let tg=null,bd=520;for(const it of ground){const q=Math.hypot(it.x-d.x,it.y-d.y);if(q<bd){bd=q;tg=it}}
+  if(tg){if(moveTo(d,tg.x,tg.y,190,dt,6)){const i=ground.indexOf(tg);if(i>=0){ground.splice(i,1);d.it=tg.t;sfx('pop')}}return}
+  if(Math.hypot(P.x-d.x,P.y-d.y)>46)moveTo(d,P.x-P.fx*30,P.y-P.fy*20+10,P.moving?190:120,dt,8);else d.moving=false}
 /* dibujo de lo nuevo */
 function drawChicken(g,a,k=1){g.save();g.translate(a.x,a.y);g.scale(k*a.dir,k);g.fillStyle='rgba(40,70,110,.15)';E(g,0,0,5,2);g.fillStyle='#fff';E(g,0,-5,5.5,4.2);C(g,3.8,-9,2.8);g.fillStyle='#e8433a';C(g,3.8,-12.2,1.4);g.fillStyle='#f2a93b';T(g,6,-9.5,8.5,-9,6,-8);g.fillStyle='#22222a';C(g,4.6,-9.4,.6);g.restore()}
 function drawPen(g,pen){for(const a of pen.an)if(pen.kind==='coop')drawChicken(g,a);else drawAnimal(g,{x:a.x,y:a.y,sp:'goat',dir:a.dir,flash:0,hp:1,max:1,grow:1,mv:true},.62)}
@@ -969,7 +986,7 @@ function drawHauler(g,w){
     g.restore();person(g,{x:x+s*10,y,fx:s,fy:.2,walk:w.walk,moving:w.moving},PAL[w.r==='sled'?'hunter':w.r==='cart'?'lumber':w.r]);return}
   if(t===2){g.fillStyle='#3a3f46';g.fillRect(-34,-2,56,3);g.fillStyle='#e8433a';R(g,-28,-16,46,14,6);g.fill();g.fillStyle='#bfe0f2';T(g,10,-16,18,-26,20,-16);g.fillStyle='#2b3440';R(g,-30,-24,22,8,3);g.fill();cargo(-19,-28);
     person(g,{x:2,y:-12,fx:1,fy:.2,moving:false},PAL[w.r==='sled'?'hunter':w.r==='cart'?'lumber':w.r])}
-  else{g.fillStyle='#2b3440';C(g,-24,0,6);C(g,14,0,6);g.fillStyle=w.r==='sled'?'#f4f7fb':'#3dae5c';R(g,-38,-30,40,28,4);g.fill();g.fillStyle=w.r==='sled'?'#3fa9f5':'#2f8f4e';g.fillRect(-38,-14,40,4);
+  else{g.fillStyle='#2b3440';C(g,-24,0,6);C(g,14,0,6);g.fillStyle=w.r==='sled'||w.r==='trader'?'#f4f7fb':'#3dae5c';R(g,-38,-30,40,28,4);g.fill();g.fillStyle=w.r==='sled'?'#3fa9f5':w.r==='trader'?'#ffd34d':'#2f8f4e';g.fillRect(-38,-14,40,4);
     g.fillStyle='#e8433a';R(g,2,-26,22,24,5);g.fill();g.fillStyle='#bfe0f2';R(g,8,-22,12,9,2);g.fill();cargo(-18,-34)}
   g.restore();
 }
@@ -1170,6 +1187,13 @@ function waiterDest(ty){
   if(U.resto&&DISH.includes(ty)&&Object.values(BARRA.st).reduce((a,b)=>a+b,0)<30&&(BARRA.st[ty]||0)<12)return{p:BARRA,put:()=>BARRA.st[ty]=(BARRA.st[ty]||0)+1};
   if(c&&c.stock<CAPS)return{p:c.shelfP,put:()=>c.stock++};
   return null}
+function surplus(w){let best=null,bs=0;const vn=vehNeed();
+  const cand=(p,t,ex,take)=>{if(ex<=0)return;const sc=ex/(1+dist(w,p)/250);if(sc>bs){bs=sc;best={p,t,take}}};
+  for(const k in DEPOT){const d=DEPOT[k];if(depOn(d))cand(d,k,d.stock-60,()=>d.stock--)}
+  for(const t of TR)if(built(t)&&!vn[t.outT])cand(t.outP,t.outT,t.out-(CAPP-8),()=>t.out--);
+  for(const pr of PR)if(built(pr))cand(pr,pr.t,pr.stock-(pr.cap-3),()=>pr.stock--);
+  for(const c of CO)if(built(c))cand(c.shelfP,c.t,c.stock-(CAPS-6),()=>c.stock--);
+  return best}
 function idleHaul(w,dt){
   if(w.mode==='haul'){deliverAny(w,dt);w.mode=w.stack.length?'haul':'fetch';return true}
   let gi=null,gd=1e9;if(w.stack.length<capOf(w))for(const it of ground){if(!trFor(it.t))continue;const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}
@@ -1283,7 +1307,7 @@ function render(){
   const pp=(gg,o)=>person(gg,o,o.pal);
   for(const c of CO)for(const cu of c.q)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
   for(const cu of leaving)if(inV(cu.x,cu.y))add(cu.y,pp,cu);
-  for(const w of workers){w.pal=PAL[w.r];add(w.y,w.r==='fishboat'?drawFishBoat:w.r==='sled'||w.r==='cart'||(w.r==='banker'&&U.bankbike)||(w.r==='farmer'&&U.milkcart)?drawHauler:pp,w)}
+  for(const w of workers){w.pal=PAL[w.r];add(w.y,w.r==='fishboat'?drawFishBoat:w.r==='trader'||w.r==='sled'||w.r==='cart'||(w.r==='banker'&&U.bankbike)||(w.r==='farmer'&&U.milkcart)?drawHauler:pp,w)}
   P.pal=PAL.player;add(P.y,pp,P);
   for(const b of bears)add(b.y,drawBear,b);
   if(U.tower)add(TOWER.y,drawTower,null);
@@ -1295,7 +1319,7 @@ function render(){
   if(U.banker)add(SAFE.y+92,drawSafe,null);
   add(SELL.y+96,drawMarket,null);
   if(U.bonfire)add(BONF.y-4,drawBonfire,null);
-  if(U.dog)add(DOGO.y,drawDog,DOGO);
+  if(U.dog)add(DOGO.y,(gg,d)=>{drawDog(gg,d,1.5);if(d.it)slab(gg,d.it,d.x+(d.fx>=0?14:-14),d.y-22);gg.fillStyle='#e8433a';C(gg,d.x+(d.fx>=0?8:-8),d.y-14,2.2)},DOGO);
   if(U.guard)add(TOWER2.y,drawTowerAt,{x:TOWER2.x,y:TOWER2.y,s:true});
   L.sort((a,b)=>a.y-b.y);for(const e of L)e.f(g,e.o);
   // zonas bloqueadas
