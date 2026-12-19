@@ -639,7 +639,7 @@ function along(pa,s){let i=0;while(i<pa.seg.length-1&&s>pa.seg[i]){s-=pa.seg[i];
 function updateBelts(dt){
   for(const b of BELTS){if(!U[b.id])continue;const c=b.c!=null?CO[b.c]:null,tt=b.to!=null?TR[b.to]:null;if(c&&!built(c))continue;b.t-=dt;if(b.t>0)continue;b.t=.3;
     if(c?c.stock+belted.filter(x=>x.c===c).length>=CAPS:tt.in+belted.filter(x=>x.tt===tt).length>=CAPP)continue;
-    let best=null;for(const i of b.tr){const t=TR[i];if(built(t)&&t.out>0&&(!best||t.out>best.out))best=t}
+    let best=null;for(const i of b.tr){const t=TR[i];if(built(t)&&t.out>0&&!workers.some(w=>w.wait===t)&&(!best||t.out>best.out))best=t}
     if(best){best.out--;belted.push({t:best.outT,path:best.path,s:0,c,tt})}}
   for(let i=belted.length-1;i>=0;i--){const it=belted[i];it.s+=90*dt;if(it.s>=it.path.L){if(it.c)it.c.stock++;else it.tt.in++;belted.splice(i,1)}}
 }
@@ -803,14 +803,16 @@ function roleExtra(w,dt,hw){
     for(const o of workers)if(o.r==='courier')for(const it of o.stack)if(rem[it.t])rem[it.t]--;
     if(w.mode!=='deliver'){
       if(w.stack.length>=capOf(w)){w.mode='deliver';return true}
-      let src=null;
-      for(const t in rem){if(rem[t]<=0)continue;const tr=TR.find(x=>built(x)&&x.outT===t&&x.out>0);if(tr){src={p:tr.outP,t,take:()=>tr.out--};break}
+      let src=null;w.wait=null;
+      for(const t in rem){if(rem[t]<=0)continue;const tr=TR.find(x=>built(x)&&x.outT===t&&x.out>0);if(tr){src={p:tr.outP,t,tr,take:()=>tr.out--};break}
         const c=CO.find(c=>built(c)&&c.t===t&&c.stock>0);if(c){src={p:c.shelfP,t,take:()=>c.stock--};break}}
+      if(!src)for(const t in rem){if(rem[t]<=0)continue;const tr=TR.find(x=>built(x)&&x.outT===t);if(tr){src={p:tr.outP,t,tr,take:()=>tr.out--};break}}
       if(!src){if(w.stack.length)w.mode='deliver';else if(!idleHaul(w,dt))home();return true}
-      if(moveTo(w,src.p.x,src.p.y,90,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(addItem(w,src.t,src.p.x,src.p.y))src.take()}}
+      if(moveTo(w,src.p.x,src.p.y,90,dt,8)){if(src.tr)w.wait=src.tr;w.t-=dt;if(w.t<=0){w.t=.1;
+        if((!src.tr||src.tr.out>0)&&addItem(w,src.t,src.p.x,src.p.y)){src.take();w.wt=0}else{w.wt=(w.wt||0)+.1;if(w.wt>5&&w.stack.length){w.mode='deliver';w.wait=null;w.wt=0}}}}
       return true}
     if(!w.stack.length){w.mode='fetch';return true}
-    const it=w.stack[w.stack.length-1].t,V=vs.find(V=>V.v.need[it]>0);
+    w.wait=null;const it=w.stack[w.stack.length-1].t,V=vs.find(V=>V.v.need[it]>0);
     if(!V){w.stack.pop();return true}
     if(moveTo(w,V.pad.x,V.pad.y,90,dt,10)){w.t-=dt;if(w.t<=0){w.t=.08;if(removeTo(w,it,{x:V.v.x,y:V.y-30}))V.v.need[it]--}}
     return true}
