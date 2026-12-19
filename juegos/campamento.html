@@ -785,7 +785,7 @@ function roleExtra(w,dt,hw){
       const lack=t=>{const f=trFor(t);return f?(f.slot===2?f.t.in2:f.t.in)+w.stack.filter(i=>i.t===t).length:99};
       const p=PR.filter(p=>built(p)&&p.req===(r==='farmer'?'farm':'port')&&p.stock>0).sort((a,b)=>lack(a.t)-lack(b.t)||b.stock-a.stock)[0];
       if(!p){if(w.stack.length)w.mode='deliver';else home();return true}
-      if(moveTo(w,p.x,p.y,80,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(p.stock>0&&addItem(w,p.t,p.x,p.y)){p.stock--;if(w.stack.length>=6)w.mode='deliver'}else w.mode='deliver'}}}
+      if(moveTo(w,p.x,p.y,80,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(p.stock>0&&addItem(w,p.t,p.x,p.y)){p.stock--;if(w.stack.length>=capOf(w))w.mode='deliver'}else w.mode='deliver'}}}
     else deliverAny(w,dt);return true}
   if(r==='miner'){
     if(w.mode==='gather'){pickGround(w,'iron');pickGround(w,'coal');if(w.stack.length>=capOf(w)){w.mode='deliver';w.tgt=null;return true}
@@ -1103,7 +1103,7 @@ function updateWorker(w,dt){
   const raw=hun?'meat':w.r==='lumber'?'log':'fish';
   if(w.mode==='gather'){
     if(w.r!=='fisher')pickGround(w,raw);
-    if(w.stack.length>=w.cap){w.mode='deliver';w.tgt=null;return}
+    if(w.stack.length>=capOf(w)){w.mode='deliver';w.tgt=null;return}
     if(w.r==='fisher'){
       if(!w.tgt||dist(P,w.tgt)<30)w.tgt=holes.filter(h=>dist(P,h)>=30).sort((a,b)=>dist(a,w)-dist(b,w))[0]||null;
       if(!w.tgt){moveTo(w,hw[0],hw[1],70,dt);return}
