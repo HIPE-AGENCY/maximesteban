@@ -176,75 +176,84 @@ TR.forEach(t=>{t.in2=0;if(t.in2T){t.inP={x:t.x-26,y:t.y-60};t.in2P={x:t.x+26,y:t
 const CO=[
   {id:'c1',cli:'cli1',x:520,y:990,t:'steak',req:null,cashier:'cashier1'},
   {id:'c2',cli:'cli2',x:330,y:990,t:'plank',req:'forest',cashier:'cashier2'},
-  {id:'c3',cli:'cli3',x:700,y:990,t:'smoked',req:'lake',cashier:'cashier2'},
+  {id:'c3',cli:'cli3',x:700,y:990,t:'smoked',req:'lake',cashier:'cashierL'},
   {id:'c4',cli:'cli4',x:180,y:1340,t:'tortilla',req:'farm',cashier:'cashier3',d:-1},
   {id:'c5',cli:'cli5',x:-102,y:1120,t:'tools',req:'mine',cashier:'cashier4'},
   {id:'c6',cli:'cli6',x:100,y:170,t:'skis',req:'ski',cashier:'cashier5',d:-1,src:'ski'}];
 CO.forEach(c=>{c.d=c.d||1;c.shelfP={x:c.x-28,y:c.y-54*c.d};c.cajaP={x:c.x+34,y:c.y-54*c.d}});
 const UNL=[
   {id:'bag1',l:1,cost:30,n:'Mochila +4',ic:'bag',x:560,y:880},
-  {id:'grill2',l:1,cost:60,n:'Parrilla doble',ic:'grill',x:610,y:740},
-  {id:'cashier1',l:1,cost:120,n:'Cajero',ic:'cashier',x:460,y:900},
-  {id:'spear',l:1,cost:160,n:'Lanza',ic:'spear',x:640,y:640},
-  {id:'hunter',l:1,cost:200,n:'Cazador',ic:'hunter',x:470,y:600},
-  {id:'speed',l:1,cost:250,n:'Velocidad',ic:'speed',x:640,y:880},
+  {id:'hunter',l:1,cost:120,n:'Cazador',ic:'hunter',x:470,y:600},
+  {id:'grill2',l:1,cost:160,n:'Parrilla doble',ic:'grill',x:610,y:740},
+  {id:'spear',l:1,cost:200,n:'Lanza',ic:'spear',x:640,y:640},
+  {id:'waiter',l:1,cost:260,n:'Camarero',ic:'waiter',x:430,y:880},
+  {id:'cashier1',l:1,cost:330,n:'Cajero',ic:'cashier',x:460,y:930},
+  {id:'speed',l:1,cost:380,n:'Velocidad',ic:'speed',x:420,y:680},
+  {id:'belt1',l:1,cost:450,n:'Cinta de filetes',ic:'belt',x:640,y:860},
   {id:'forest',l:2,cost:400,n:'Zona bosque',ic:'forest',x:290,y:620},
-  {id:'bow',l:2,cost:480,n:'Arco',ic:'bow',x:640,y:640},
-  {id:'moose',l:2,cost:520,n:'Alces',ic:'moose',x:380,y:610},
-  {id:'ads',l:2,cost:500,n:'Más clientes',ic:'ads',x:610,y:950},
-  {id:'lumber',l:2,cost:550,n:'Leñador',ic:'lumber',x:160,y:770,need:'forest'},
-  {id:'belt1',l:2,cost:600,n:'Cinta de filetes',ic:'belt',x:640,y:860},
-  {id:'sled',l:2,cost:580,n:'Trineo de carga',ic:'sled',x:520,y:520},
-  {id:'waiter',l:2,cost:650,n:'Camarero',ic:'waiter',x:430,y:880},
-  {id:'cart',l:2,cost:620,n:'Carretilla de troncos',ic:'cart',x:120,y:960,need:'forest'},
-  {id:'bag2',l:2,cost:700,n:'Mochila +4',ic:'bag',x:560,y:880},
-  {id:'hunter2',l:2,cost:750,n:'Cazador 2',ic:'hunter',x:480,y:600},
+  {id:'lumber',l:2,cost:450,n:'Leñador',ic:'lumber',x:160,y:770,need:'forest'},
+  {id:'saw2',l:2,cost:500,n:'Aserradero doble',ic:'x2',x:345,y:840,need:'forest'},
+  {id:'bow',l:2,cost:520,n:'Arco',ic:'bow',x:640,y:640},
+  {id:'waiter2',l:2,cost:560,n:'Camarero 2',ic:'waiter',x:380,y:900,need:'forest'},
+  {id:'cashier2',l:2,cost:620,n:'Cajero de tablones',ic:'cashier',x:290,y:900,need:'forest'},
+  {id:'belt2',l:2,cost:680,n:'Cinta de tablones',ic:'belt',x:420,y:940,need:'forest'},
+  {id:'moose',l:2,cost:700,n:'Alces',ic:'moose',x:380,y:610},
+  {id:'sled',l:2,cost:750,n:'Trineo de carga',ic:'sled',x:520,y:520},
+  {id:'cart',l:2,cost:780,n:'Carretilla de troncos',ic:'cart',x:120,y:960,need:'forest'},
+  {id:'bag2',l:2,cost:820,n:'Mochila +4',ic:'bag',x:560,y:880},
+  {id:'hunter2',l:2,cost:880,n:'Cazador 2',ic:'hunter',x:480,y:600},
+  {id:'ads',l:2,cost:900,n:'Más clientes',ic:'ads',x:610,y:950},
   {id:'lake',l:3,cost:1200,n:'Zona lago',ic:'lake',x:735,y:620},
-  {id:'bison',l:3,cost:1250,n:'Bisontes',ic:'bison',x:380,y:610},
-  {id:'fastpay',l:3,cost:1100,n:'Cajas rápidas',ic:'fast',x:610,y:950},
-  {id:'rifle',l:3,cost:1300,n:'Rifle',ic:'rifle',x:640,y:640},
-  {id:'belt2',l:3,cost:1300,n:'Cinta de tablones',ic:'belt',x:360,y:860},
-  {id:'banker',l:3,cost:1000,n:'Banquero',ic:'banker',x:465,y:1332},
-  {id:'net',l:3,cost:1350,n:'Red de pesca',ic:'net',x:960,y:800,need:'lake'},
-  {id:'fisher',l:3,cost:1400,n:'Pescador',ic:'fisher',x:890,y:770,need:'lake'},
-  {id:'lumber2',l:3,cost:1450,n:'Leñador 2',ic:'lumber',x:130,y:820,need:'forest'},
-  {id:'chainsaw',l:3,cost:1500,n:'Motosierra',ic:'chainsaw',x:215,y:720,need:'forest'},
-  {id:'cashier2',l:3,cost:1600,n:'Cajero 2',ic:'cashier',x:640,y:880},
-  {id:'hunter3',l:3,cost:1700,n:'Cazador 3',ic:'hunter',x:420,y:600},
-  {id:'hunterRifle',l:3,cost:1800,n:'Cazadores expertos',ic:'hunterRifle',x:560,y:610},
-  {id:'tower',l:4,cost:2500,n:'Torre de vigía',ic:'tower',x:640,y:520},
+  {id:'fisher',l:3,cost:1250,n:'Pescador',ic:'fisher',x:890,y:770,need:'lake'},
+  {id:'smoker2',l:3,cost:1300,n:'Ahumador doble',ic:'x2',x:750,y:740,need:'lake'},
+  {id:'waiter6',l:3,cost:1350,n:'Camarero 3',ic:'waiter',x:735,y:880,need:'lake'},
+  {id:'cashierL',l:3,cost:1400,n:'Cajero del lago',ic:'cashier',x:620,y:880,need:'lake'},
+  {id:'belt3',l:3,cost:1450,n:'Cinta de ahumados',ic:'belt',x:686,y:820,need:'lake'},
+  {id:'net',l:3,cost:1500,n:'Red de pesca',ic:'net',x:960,y:800,need:'lake'},
+  {id:'rifle',l:3,cost:1550,n:'Rifle',ic:'rifle',x:640,y:640},
+  {id:'bison',l:3,cost:1600,n:'Bisontes',ic:'bison',x:380,y:610},
+  {id:'banker',l:3,cost:1650,n:'Banquero',ic:'banker',x:465,y:1332},
+  {id:'fastpay',l:3,cost:1700,n:'Cajas rápidas',ic:'fast',x:610,y:950},
+  {id:'lumber2',l:3,cost:1750,n:'Leñador 2',ic:'lumber',x:130,y:820,need:'forest'},
+  {id:'chainsaw',l:3,cost:1800,n:'Motosierra',ic:'chainsaw',x:215,y:720,need:'forest'},
+  {id:'hunter3',l:3,cost:1850,n:'Cazador 3',ic:'hunter',x:420,y:600},
+  {id:'hunterRifle',l:3,cost:1900,n:'Cazadores expertos',ic:'hunterRifle',x:560,y:610},
+  {id:'tower',l:4,cost:2000,n:'Torre de vigía',ic:'tower',x:640,y:520},
   {id:'shooter',l:4,cost:1800,n:'Tirador',ic:'shooter',x:700,y:610,need:'tower'},
   {id:'dock',l:4,cost:2000,n:'Muelle de camiones',ic:'truck',x:880,y:1100,need:'lake'},
   {id:'courier',l:4,cost:2100,n:'Repartidor',ic:'courier',x:800,y:1050,need:'dock'},
   {id:'sled2',l:4,cost:2200,n:'Moto de nieve',ic:'sled2',x:520,y:520,need:'sled'},
-  {id:'waiter2',l:4,cost:1900,n:'Camarero 2',ic:'waiter',x:610,y:880},
-  {id:'belt3',l:4,cost:2200,n:'Cinta de ahumados',ic:'belt',x:686,y:820,need:'lake'},
   {id:'mammoth',l:4,cost:2300,n:'Mamuts',ic:'mammoth',x:380,y:610},
   {id:'carp',l:4,cost:2400,n:'Carpintería',ic:'chairs',x:390,y:740},
   {id:'farm',l:5,cost:1500,n:'Granja de invierno',ic:'egg',x:200,y:1250},
-  {id:'cashier3',l:5,cost:1600,n:'Cajero de granja',ic:'cashier',x:214,y:1394,need:'farm'},
-  {id:'bag3',l:5,cost:2000,n:'Mochila +8',ic:'bag',x:560,y:880},
-  {id:'meatbelt',l:5,cost:2200,n:'Cinta del depósito de carne',ic:'belt',x:300,y:450},
-  {id:'logbelt',l:5,cost:2300,n:'Cinta del depósito de troncos',ic:'belt',x:120,y:330,need:'forest'},
-  {id:'mlv2',l:5,cost:1800,n:'Máquinas nivel 2',ic:'gear',x:300,y:500},
-  {id:'coop2',l:5,cost:1900,n:'Más gallinas y cabras',ic:'chicken',x:300,y:1600,need:'farm'},
-  {id:'logtruck',l:5,cost:2000,n:'Camión maderero',ic:'cart2',x:120,y:960,need:'cart'},
-  {id:'bankbike',l:5,cost:2300,n:'Banquero en moto',ic:'bankbike',x:465,y:1332,need:'banker'},
-  {id:'trader',l:5,cost:2400,n:'Furgoneta de sobras',ic:'van',x:600,y:1262},
-  {id:'farmbelts',l:5,cost:2000,n:'Cintas de la granja',ic:'belt',x:250,y:1600,need:'farm'},
-  {id:'farmer',l:5,cost:2100,n:'Granjero',ic:'farmer',x:390,y:1600,need:'farm'},
-  {id:'waiter3',l:5,cost:2400,n:'Camarero 3',ic:'waiter',x:395,y:1330,need:'farm'},
+  {id:'farmer',l:5,cost:1600,n:'Granjero',ic:'farmer',x:390,y:1600,need:'farm'},
+  {id:'kitchen2',l:5,cost:1700,n:'Cocina doble',ic:'x2',x:395,y:1520,need:'farm'},
+  {id:'waiter3',l:5,cost:1800,n:'Camarero 4',ic:'waiter',x:395,y:1330,need:'farm'},
+  {id:'cashier3',l:5,cost:1900,n:'Cajero de granja',ic:'cashier',x:214,y:1394,need:'farm'},
+  {id:'tortbelt',l:5,cost:2000,n:'Cinta de tortillas',ic:'belt',x:100,y:1590,need:'farm'},
+  {id:'farmbelts',l:5,cost:2100,n:'Cintas de la granja',ic:'belt',x:250,y:1600,need:'farm'},
+  {id:'coop2',l:5,cost:2200,n:'Más gallinas y cabras',ic:'chicken',x:300,y:1600,need:'farm'},
+  {id:'bag3',l:5,cost:2300,n:'Mochila +8',ic:'bag',x:560,y:880},
+  {id:'meatbelt',l:5,cost:2400,n:'Cinta del depósito de carne',ic:'belt',x:300,y:450,need:'sled'},
+  {id:'logbelt',l:5,cost:2500,n:'Cinta del depósito de troncos',ic:'belt',x:120,y:330,need:'cart'},
+  {id:'mlv2',l:5,cost:2600,n:'Máquinas nivel 2',ic:'gear',x:300,y:500},
+  {id:'logtruck',l:5,cost:2700,n:'Camión maderero',ic:'cart2',x:120,y:960,need:'cart'},
+  {id:'bankbike',l:5,cost:2800,n:'Banquero en moto',ic:'bankbike',x:465,y:1332,need:'banker'},
+  {id:'trader',l:5,cost:2900,n:'Furgoneta de sobras',ic:'van',x:600,y:1262},
   {id:'mine',l:6,cost:2800,n:'Mina helada',ic:'pick',x:40,y:640,need:'forest'},
+  {id:'miner',l:6,cost:2900,n:'Minero',ic:'miner',x:-220,y:880,need:'mine'},
+  {id:'forge2',l:6,cost:3000,n:'Fundición y forja dobles',ic:'x2',x:-40,y:960,need:'mine'},
+  {id:'waiter5',l:6,cost:3100,n:'Camarero de la mina',ic:'waiter',x:0,y:1040,need:'mine'},
   {id:'cashier4',l:6,cost:3200,n:'Cajero de la ferretería',ic:'cashier',x:-20,y:1180,need:'mine'},
-  {id:'pick',l:6,cost:3000,n:'Pico',ic:'pick',x:-150,y:640,need:'mine'},
-  {id:'miner',l:6,cost:3300,n:'Minero',ic:'miner',x:-220,y:880,need:'mine'},
+  {id:'toolbelt',l:6,cost:3300,n:'Cinta de herramientas',ic:'belt',x:-200,y:1190,need:'mine'},
   {id:'rails',l:6,cost:3600,n:'Vagonetas',ic:'rail',x:-60,y:860,need:'mine'},
-  {id:'autobank',l:6,cost:3900,n:'Ingreso automático',ic:'safe',x:465,y:1332,need:'banker'},
-  {id:'milkcart',l:6,cost:4000,n:'Carro de granja',ic:'cart',x:395,y:1330,need:'farm'},
-  {id:'fishboat',l:6,cost:4400,n:'Barca de pesca',ic:'boat',x:960,y:800,need:'net'},
-  {id:'dog',l:6,cost:4200,n:'Perro',ic:'dog',x:610,y:470},
-  {id:'drill',l:6,cost:4600,n:'Taladro',ic:'drill',x:-60,y:760,need:'mine'},
-  {id:'miner2',l:6,cost:5000,n:'Minero 2',ic:'miner',x:-220,y:1000,need:'mine'},
+  {id:'pick',l:6,cost:3700,n:'Pico',ic:'pick',x:-150,y:640,need:'mine'},
+  {id:'miner2',l:6,cost:3800,n:'Minero 2',ic:'miner',x:-220,y:1000,need:'mine'},
+  {id:'drill',l:6,cost:4000,n:'Taladro',ic:'drill',x:-60,y:760,need:'mine'},
+  {id:'autobank',l:6,cost:4200,n:'Ingreso automático',ic:'safe',x:465,y:1332,need:'banker'},
+  {id:'milkcart',l:6,cost:4400,n:'Carro de granja',ic:'cart',x:395,y:1330,need:'farm'},
+  {id:'fishboat',l:6,cost:4600,n:'Barca de pesca',ic:'boat',x:960,y:800,need:'net'},
+  {id:'dog',l:6,cost:4800,n:'Perro',ic:'dog',x:610,y:470},
   {id:'resto',l:7,cost:5500,n:'Restaurante',ic:'plate',x:800,y:1262,need:'lake'},
   {id:'roomwaiter',l:7,cost:6000,n:'Camarero de sala',ic:'roomwaiter',x:740,y:1610,need:'resto'},
   {id:'tables2',l:7,cost:6500,n:'Más mesas',ic:'table',x:790,y:1540,need:'resto'},
@@ -277,27 +286,28 @@ const UNL=[
   {id:'ski',l:11,cost:60000,n:'Estación de esquí',ic:'flag',x:300,y:330,need:'town'},
   {id:'lift1',l:11,cost:42000,n:'Telesilla de tablones',ic:'belt',x:10,y:205,need:'ski'},
   {id:'lift2',l:11,cost:46000,n:'Telesilla de herramientas',ic:'belt',x:-235,y:250,need:'ski'},
-  {id:'skibelt',l:11,cost:40000,n:'Cinta de esquís',ic:'belt',x:-40,y:280,need:'ski'},
+  {id:'ski2',l:11,cost:44000,n:'Taller de esquís doble',ic:'x2',x:-30,y:222,need:'ski'},
+  {id:'waiter4',l:11,cost:48000,n:'Monitor de esquí',ic:'waiter',x:-60,y:140,need:'ski'},
   {id:'cashier5',l:11,cost:52000,n:'Cajero de la tienda de esquí',ic:'cashier',x:190,y:215,need:'ski'},
-  {id:'waiter4',l:11,cost:50000,n:'Monitor de esquí',ic:'waiter',x:-60,y:140,need:'ski'},
+  {id:'skibelt',l:11,cost:56000,n:'Cinta de esquís',ic:'belt',x:-40,y:280,need:'ski'},
   {id:'hunter4',l:12,cost:70000,n:'Cazador 4',ic:'hunter',x:330,y:600},
   {id:'lumber3',l:12,cost:75000,n:'Leñador 3',ic:'lumber',x:130,y:1180,need:'forest'},
   {id:'miner3',l:12,cost:80000,n:'Minero 3',ic:'miner',x:-220,y:560,need:'mine'},
   {id:'bag6',l:12,cost:90000,n:'Mochila +16',ic:'bag',x:560,y:880},
   {id:'gondola',l:12,cost:110000,n:'Telecabina',ic:'rail',x:-220,y:170,need:'ski'},
   {id:'mlv4',l:12,cost:120000,n:'Máquinas nivel 4',ic:'gear',x:300,y:500,need:'mlv3'},
-  {id:'mineUp',side:1,rep:1,max:2,mul:2.4,cost:4000,names:['Fundición y forja dobles','Fundición y forja ×4'],n:'Fundición',ic:'x2',x:-60,y:860,need:'rails'},
-  {id:'skiUp',side:1,rep:1,max:2,mul:2.4,cost:30000,names:['Taller doble','Taller ×4'],n:'Taller de esquís',ic:'x2',x:-30,y:222,need:'ski'},
-  {id:'cli6',side:1,rep:1,max:3,mul:2,cost:25000,names:['Más esquiadores','Más esquiadores 2','Más esquiadores 3'],n:'Clientes',ic:'ads',x:175,y:120,need:'cashier5'},
-  {id:'grillUp',side:1,rep:1,max:2,mul:2.4,cost:900,names:['Parrilla ×4','Parrilla ×8'],n:'Parrilla',ic:'x2',x:610,y:740,need:'grill2'},
-  {id:'sawUp',side:1,rep:1,max:2,mul:2.4,cost:1100,names:['Aserradero doble','Aserradero ×4'],n:'Aserradero',ic:'x2',x:345,y:840,need:'forest'},
-  {id:'smokerUp',side:1,rep:1,max:2,mul:2.4,cost:1500,names:['Ahumador doble','Ahumador ×4'],n:'Ahumador',ic:'x2',x:750,y:740,need:'lake'},
-  {id:'kitchenUp',side:1,rep:1,max:2,mul:2.4,cost:2600,names:['Cocina doble','Cocina ×4'],n:'Cocina',ic:'x2',x:395,y:1520,need:'farm'},
-  {id:'cli1',side:1,rep:1,max:3,mul:2,cost:700,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:610,y:990,need:'cashier1'},
-  {id:'cli2',side:1,rep:1,max:3,mul:2,cost:1000,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:425,y:990,need:'forest'},
-  {id:'cli3',side:1,rep:1,max:3,mul:2,cost:1400,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:610,y:1085,need:'lake'},
-  {id:'cli5',side:1,rep:1,max:3,mul:2,cost:3200,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:-210,y:1120,need:'mine'},
-  {id:'cli4',side:1,rep:1,max:3,mul:2,cost:2400,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:290,y:1330,need:'farm'},
+  {id:'mineUp',side:1,rep:1,max:2,mul:2.4,cost:5000,names:['Fundición y forja ×4','Fundición y forja ×8'],n:'Fundición',ic:'x2',x:-40,y:960,need:'toolbelt'},
+  {id:'skiUp',side:1,rep:1,max:2,mul:2.4,cost:30000,names:['Taller ×4','Taller ×8'],n:'Taller de esquís',ic:'x2',x:-30,y:222,need:'skibelt'},
+  {id:'cli6',side:1,rep:1,max:3,mul:2,cost:25000,names:['Más esquiadores','Más esquiadores 2','Más esquiadores 3'],n:'Clientes',ic:'ads',x:175,y:120,need:'skibelt'},
+  {id:'grillUp',side:1,rep:1,max:2,mul:2.4,cost:900,names:['Parrilla ×4','Parrilla ×8'],n:'Parrilla',ic:'x2',x:610,y:740,need:'belt1'},
+  {id:'sawUp',side:1,rep:1,max:2,mul:2.4,cost:1100,names:['Aserradero ×4','Aserradero ×8'],n:'Aserradero',ic:'x2',x:345,y:840,need:'belt2'},
+  {id:'smokerUp',side:1,rep:1,max:2,mul:2.4,cost:1500,names:['Ahumador ×4','Ahumador ×8'],n:'Ahumador',ic:'x2',x:750,y:740,need:'belt3'},
+  {id:'kitchenUp',side:1,rep:1,max:2,mul:2.4,cost:2600,names:['Cocina ×4','Cocina ×8'],n:'Cocina',ic:'x2',x:395,y:1520,need:'tortbelt'},
+  {id:'cli1',side:1,rep:1,max:3,mul:2,cost:700,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:610,y:990,need:'belt1'},
+  {id:'cli2',side:1,rep:1,max:3,mul:2,cost:1000,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:425,y:990,need:'belt2'},
+  {id:'cli3',side:1,rep:1,max:3,mul:2,cost:1400,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:610,y:1085,need:'belt3'},
+  {id:'cli5',side:1,rep:1,max:3,mul:2,cost:3200,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:-210,y:1120,need:'toolbelt'},
+  {id:'cli4',side:1,rep:1,max:3,mul:2,cost:2400,names:['Más clientes','Más clientes 2','Más clientes 3'],n:'Clientes',ic:'ads',x:290,y:1330,need:'tortbelt'},
   {id:'settle',l:13,cost:400000,n:'Nuevo asentamiento',ic:'flag',x:520,y:390,need:'all'},
   {id:'price',l:13,cost:6000,n:'Precios +10 %',ic:'price',x:620,y:330,need:'all',rep:1},
   {id:'wspeed',l:13,cost:5000,n:'Trabajadores +12 %',ic:'speed',x:720,y:360,need:'all',rep:1}];
@@ -310,7 +320,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]},waiter5:{cap:6,home:[-40,1080]},waiter6:{cap:6,home:[720,860]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -721,9 +731,10 @@ TR.forEach(t=>{const c=CO.find(c=>c.t===t.outT);if(!c)return;const p=[[t.x,t.out
   for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}t.path={p,seg,L}});
 let belted=[];
 function along(pa,s){let i=0;while(i<pa.seg.length-1&&s>pa.seg[i]){s-=pa.seg[i];i++}const a=pa.p[i],b=pa.p[i+1],u=pa.seg[i]?Math.min(1,s/pa.seg[i]):1;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+const beltOn=b=>b.id==='mineshop'?U.toolbelt:b.id==='farm'?U.tortbelt:U[b.id];
 function airWants(t){const i=TR.indexOf(t);return BELTS.some(b=>b.air&&U[b.id]&&b.tr.includes(i)&&built(TR[b.to])&&(b.sl===2?TR[b.to].in2:TR[b.to].in)+belted.filter(x=>x.tt===TR[b.to]&&(x.sl||1)===(b.sl||1)).length<(b.max||CAPP))}
 function updateBelts(dt){
-  const bOn=b=>b.id==='mineshop'?U.mine:U[b.id];
+  const bOn=beltOn;
   for(const b of BELTS){if(!bOn(b))continue;const c=b.c!=null?CO[b.c]:null,tt=b.to!=null?TR[b.to]:null;if(c&&!built(c))continue;b.t-=dt;if(b.t>0)continue;b.t=.3;
     if(c?c.stock+belted.filter(x=>x.c===c).length>=CAPS:(b.sl===2?tt.in2:tt.in)+belted.filter(x=>x.tt===tt&&(x.sl||1)===(b.sl||1)).length>=(b.max||CAPP))continue;
     let best=null;for(const i of b.tr){const t=TR[i];if(built(t)&&t.out>0&&(b.air?t.giveAir||t.out>=3:!t.giveAir||t.out>=3||!airWants(t))&&!workers.some(w=>w.wait===t)&&(!best||t.out>best.out))best=t}
@@ -741,7 +752,7 @@ function beltLine(g,p){const line=()=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);f
 function drawBelts(g){
   if(U.farmbelts&&U.farm)for(const pr of PR)if(pr.path)beltLine(g,pr.path.p);
   for(const k in DEPOT){const d=DEPOT[k];if(U[d.belt])for(const pa of d.paths)beltLine(g,pa.p)}
-  for(const b of BELTS){if(b.air||!(b.id==='mineshop'?U.mine:U[b.id]))continue;for(const i of b.tr){const t=TR[i];if(!built(t)||(b.to!=null&&!built(TR[b.to])))continue;const p=(b.path||t.path).p;
+  for(const b of BELTS){if(b.air||!beltOn(b))continue;for(const i of b.tr){const t=TR[i];if(!built(t)||(b.to!=null&&!built(TR[b.to])))continue;const p=(b.path||t.path).p;
     const line=()=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)g.lineTo(p[k][0],p[k][1])};
     g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(40,70,110,.2)';g.lineWidth=18;g.save();g.translate(0,3);line();g.stroke();g.restore();
     g.strokeStyle='#3d444d';g.lineWidth=16;line();g.stroke();g.strokeStyle='#5d6672';g.lineWidth=12;line();g.stroke();
@@ -846,7 +857,7 @@ const ZONES=[{id:'forest',r:[20,300,250,1300],n:'Bosque'},{id:'lake',r:[770,300,
 let rocks=[],tables=[],guests=[],guestT=3,storm=false,stormT=60,stormLeft=0,frozenWarn=false,wolfT=40,night=0;
 let earned=0,lastEarned=0,rate=0,rateT=30,MS={day:'',list:[]};
 const boat={x:1620,st:'away',t:6},DOGO={x:520,y:640,fx:0,fy:1,walk:0,moving:false};
-const batchOf=t=>t.id==='skiwork'?2**(U.skiUp||0):t.id==='foundry'||t.id==='forge'?2**(U.mineUp||0):t.id==='grill1'?2**((U.grill2?1:0)+(U.grillUp||0)):t.id==='saw'||t.id==='carp'?2**(U.sawUp||0):t.id==='smoker'?2**(U.smokerUp||0):t.id==='kitchen'?2**(U.kitchenUp||0):1;
+const batchOf=t=>t.id==='skiwork'?2**((U.ski2?1:0)+(U.skiUp||0)):t.id==='foundry'||t.id==='forge'?2**((U.forge2?1:0)+(U.mineUp||0)):t.id==='grill1'?2**((U.grill2?1:0)+(U.grillUp||0)):t.id==='saw'||t.id==='carp'?2**((U.saw2?1:0)+(U.sawUp||0)):t.id==='smoker'?2**((U.smoker2?1:0)+(U.smokerUp||0)):t.id==='kitchen'?2**((U.kitchen2?1:0)+(U.kitchenUp||0)):1;
 const ML=()=>U.mlv4?3:U.mlv3?2.2:U.mlv2?1.5:1,tablesOn=()=>U.tables2?6:3,frozen=()=>storm&&BONF.fuel<=0;
 function earn(v){money+=v;earned+=v}
 function walkable(x,y){if(x>=250&&x<=770&&y>=300&&y<=1300)return true;if(x>=420&&x<=600&&y>=1300&&y<=1470)return true;for(const z of ZONES)if(U[z.id]){const r=z.r;if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])return true}return false}
@@ -1480,12 +1491,17 @@ function frame(ts){
 
 /* ---------- guardado ---------- */
 const KEY='recreo.campamento';let lastSave=null;
-function ser(){return{v:1,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
+function ser(){return{v:1,mig:2,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ser()))}catch(e){}}
+function migrateU(){const mg=(up,b)=>{if(U[up]&&!U[b]){U[b]=true;U[up]--;if(!U[up])delete U[up]}};
+  mg('sawUp','saw2');mg('smokerUp','smoker2');mg('kitchenUp','kitchen2');mg('mineUp','forge2');mg('skiUp','ski2');
+  if(U.mine)U.toolbelt=true;if(U.farm)U.tortbelt=true;
+  for(const id of ['saw2','smoker2','kitchen2','forge2','ski2','waiter6','cashierL','waiter5']){const u=UNL.find(x=>x.id===id);if(!U[id]&&UNL.some(o=>!o.rep&&o.l>u.l&&U[o.id]))U[id]=true}
+  if(U.cashier2&&UNL.some(o=>!o.rep&&o.l>3&&U[o.id]))U.cashierL=true}
 function apply(d){
   if(!d||d.v!==1)return false;
   resetWorld();
-  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
+  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
   if(d.P){P.x=d.P.x||520;P.y=d.P.y||640;P.stack=(d.P.s||[]).filter(t=>ITEMS[t]).map(t=>({t,a:0}))}
   (d.tr||[]).forEach((a,i)=>{if(TR[i]){TR[i].in=a[0]|0;TR[i].out=a[1]|0;TR[i].in2=a[2]|0}});
   TR[0].in=Math.min(CAPP,TR[0].in+TR[1].in);TR[0].out=Math.min(CAPP,TR[0].out+TR[1].out);TR[1].in=TR[1].out=0;
