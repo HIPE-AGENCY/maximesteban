@@ -781,15 +781,13 @@ function liftPylons(){const out=[];for(const b of BELTS){if(!b.air||!U[b.id])con
   for(let i=0;i<p.length-2;i++){const a=p[i],z=p[i+1],n=Math.max(1,Math.round(Math.hypot(z[0]-a[0],z[1]-a[1])/170));for(let k=i?0:1;k<=n;k++)out.push({x:a[0]+(z[0]-a[0])*k/n,y:a[1]+(z[1]-a[1])*k/n})}}return out}
 function drawPylon(g,o){const x=o.x,y=o.y;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+2,9,3);g.fillStyle='#5d6672';g.fillRect(x-2.5,y-46,5,46);g.fillStyle='#3d444d';R(g,x-10,y-50,20,6,2);g.fill()}
 function drawCaveRoof(g){const{x0,y0,x1,y1,m0,m1}=CAVE;g.save();g.globalAlpha=caveA;
-  const rr=()=>{g.beginPath();g.moveTo(x0-10,y1+6);g.lineTo(x0-10,y0+10);for(let x=x0;x<=x1+10;x+=25)g.lineTo(x,y0-26-Math.sin(x*.07)*14);g.lineTo(x1+12,m0-30);g.lineTo(x1+12,y1+6);g.closePath()};
+  const rr=()=>{g.beginPath();g.moveTo(x0-10,y1+6);g.lineTo(x0-10,y0+10);for(let x=x0;x<=x1+10;x+=25)g.lineTo(x,y0-26-Math.sin(x*.07)*14);g.lineTo(x1+12,m0-24);g.lineTo(x1-40,m0-24);g.lineTo(x1-40,y1+6);g.closePath()};
   g.fillStyle='rgba(40,70,110,.25)';g.save();g.translate(0,8);rr();g.fill();g.restore();
   g.fillStyle='#8a8f96';rr();g.fill();
   const rs=mulberry(77);g.fillStyle='#9aa0a7';for(let i=0;i<70;i++)E(g,x0+rs()*(x1-x0),y0+rs()*(y1-y0),6+rs()*16,4+rs()*9);
   g.fillStyle='#737880';for(let i=0;i<45;i++)E(g,x0+rs()*(x1-x0),y0+20+rs()*(y1-y0-20),4+rs()*10,2+rs()*5);
   g.fillStyle='#f6f9fd';for(let x=x0;x<=x1;x+=25)E(g,x+8,y0-22-Math.sin(x*.07)*14+8,16,7);
   for(let i=0;i<5;i++){const px=x0+30+i*38,py=y0+120+(i%2)*90;g.fillStyle='#2f6b45';T(g,px-12,py+10,px,py-18,px+12,py+10);g.fillStyle='#f6f9fd';T(g,px-6,py-6,px,py-18,px+6,py-6)}
-  g.fillStyle='#23272d';g.beginPath();g.moveTo(x1+12,m1);g.lineTo(x1-30,m1);g.quadraticCurveTo(x1-30,m0-20,x1-8,m0-20);g.lineTo(x1+12,m0-20);g.closePath();g.fill();
-  g.strokeStyle='#6b4a2e';g.lineWidth=6;g.beginPath();g.moveTo(x1-26,m1);g.lineTo(x1-26,m0-14);g.lineTo(x1+10,m0-14);g.stroke();
   g.font='700 15px Fredoka,system-ui,sans-serif';g.textAlign='center';g.fillStyle='rgba(20,42,72,.7)';R(g,(x0+x1)/2-34,y1-60,68,24,12);g.fill();g.fillStyle='#fff';g.fillText('Mina',(x0+x1)/2,y1-43);
   g.restore()}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1049,8 +1047,8 @@ function updateStages(dt){
 function updateCave(dt){const tg=U.mine&&inCave(P.x,P.y)?0:1;caveA+=(tg-caveA)*Math.min(1,dt*6)}
 function updateDog(dt){updateCave(dt);if(!U.dog)return;const d=DOGO;
   if(d.it){let dest=null,put=null;
-    if(P.stack.length<capOf(P)){dest=P;put=()=>addItem(P,d.it,d.x,d.y-8)}
-    else{const f=trFor(d.it);if(f){const sl=f.slot===2?'in2':'in';if(f.t[sl]<CAPP){dest=f.slot===2?f.t.in2P:f.t.inP;put=()=>{f.t[sl]++;return true}}}}
+    {const f=trFor(d.it);if(f){const sl=f.slot===2?'in2':'in';if(f.t[sl]<CAPP){dest=f.slot===2?f.t.in2P:f.t.inP;put=()=>{f.t[sl]++;return true}}}}
+    if(!dest){const dp=DEPOT[d.it];if(dp&&depOn(dp)&&dp.stock<80){dest=dp;put=()=>{dp.stock++;return true}}}
     if(!dest){dest=SELL;put=()=>{const v=Math.max(1,Math.round((ITEMS[d.it].price||RAWV[d.it]||3)*.5*IM()));earn(v);floats.push({s:'+$'+v,x:SELL.x,y:SELL.y-30,t:0});return true}}
     if(moveTo(d,dest.x,dest.y,190,dt,dest===P?20:10)){if(put())d.it=null}return}
   let tg=null,bd=520;for(const it of ground){const q=Math.hypot(it.x-d.x,it.y-d.y);if(q<bd){bd=q;tg=it}}
@@ -1459,6 +1457,7 @@ function render(){
   if(U.tower)add(TOWER.y,drawTower,null);
   for(const V of VEH)if(V.v)add(V.y,drawVeh,V);
   if(U.mine)for(const r of rocks)if(inV(r.x,r.y))add(r.y,drawRock,r);
+  if(U.mine&&inV(CAVE.x1,CAVE.m0))for(const py of[CAVE.m0-2,CAVE.m1+2])add(py,(gg,y)=>{const x=CAVE.x1-14;gg.fillStyle='rgba(40,70,110,.25)';E(gg,x,y+2,12,4);gg.fillStyle='#6b4a2e';gg.fillRect(x-5,y-46,10,48);gg.fillStyle='#8a5a33';gg.fillRect(x-5,y-46,4,48);gg.fillStyle='#ffcf6b';C(gg,x,y-52,4)},py);
   for(const pen of PENS)if(built(pen)&&inV(pen.x,pen.y))add(pen.y+30,drawPen,pen);
   if(U.resto){for(const tb of tables.slice(0,tablesOn()))add(tb.y,drawTable,tb);for(const gu of guests)add(gu.y,pp,gu)}
   if(U.port)add(900,drawBoat,null);
