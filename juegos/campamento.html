@@ -1147,9 +1147,12 @@ function visTiles(){
   if(U.cashier1)for(const u of UNL)if(u.side&&(U[u.id]||0)<u.max&&(!u.need||U[u.need]))r.push(u);
   return r;
 }
+const CHAINS=[['spear','bow','rifle'],['pick','drill'],['sled','sled2','sled3'],['cart','logtruck','cranetruck'],['banker','bankbike','autobank','transfer','instantbank'],['mlv2','mlv3','mlv4'],['trader','trader2']];
+for(const c of CHAINS)for(let i=1;i<c.length;i++){const u=UNL.find(x=>x.id===c[i]);if(u)u.need=c[i-1]}
+function fixLower(){for(const c of CHAINS)for(let i=c.length-1;i>0;i--)if(U[c[i]])for(let j=0;j<i;j++)U[c[j]]=true}
 function complete(u){
   const before=curLevel();
-  U[u.id]=u.rep?(U[u.id]||0)+1:true;delete paid[u.id];
+  U[u.id]=u.rep?(U[u.id]||0)+1:true;delete paid[u.id];fixLower();
   if(u.id==='settle'){prestige();return}
   ensureWorkers();syncHerd();
   if(['forest','lake','farm','mine','resto','port','town','hall','houses','station','ski'].includes(u.id))buildStatic();
@@ -1510,7 +1513,7 @@ function migrate3(){for(const id of ['fisher2','cart2','fishbelt']){const u=UNL.
 function apply(d){
   if(!d||d.v!==1)return false;
   resetWorld();
-  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();if(!(d.mig>=3))migrate3();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
+  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();if(!(d.mig>=3))migrate3();fixLower();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
   if(d.P){P.x=d.P.x||520;P.y=d.P.y||640;P.stack=(d.P.s||[]).filter(t=>ITEMS[t]).map(t=>({t,a:0}))}
   (d.tr||[]).forEach((a,i)=>{if(TR[i]){TR[i].in=a[0]|0;TR[i].out=a[1]|0;TR[i].in2=a[2]|0}});
   TR[0].in=Math.min(CAPP,TR[0].in+TR[1].in);TR[0].out=Math.min(CAPP,TR[0].out+TR[1].out);TR[1].in=TR[1].out=0;
