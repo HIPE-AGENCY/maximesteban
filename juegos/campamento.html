@@ -1051,6 +1051,7 @@ function updateDog(dt){updateCave(dt);if(!U.dog)return;const d=DOGO;
     if(!dest){const dp=DEPOT[d.it];if(dp&&depOn(dp)&&dp.stock<80){dest=dp;put=()=>{dp.stock++;return true}}}
     if(!dest){dest=SELL;put=()=>{const v=Math.max(1,Math.round((ITEMS[d.it].price||RAWV[d.it]||3)*.5*IM()));earn(v);floats.push({s:'+$'+v,x:SELL.x,y:SELL.y-30,t:0});return true}}
     if(moveTo(d,dest.x,dest.y,190,dt,dest===P?20:10)){if(put())d.it=null}return}
+  if(P.stack.length){if(moveTo(d,P.x-P.fx*20,P.y+12,210,dt,18)){d.grab=(d.grab||0)-dt;if(d.grab<=0){d.grab=.25;const it=P.stack.pop();if(it){d.it=it.t;sfx('pop')}}}return}
   let tg=null,bd=520;for(const it of ground){const q=Math.hypot(it.x-d.x,it.y-d.y);if(q<bd){bd=q;tg=it}}
   if(tg){if(moveTo(d,tg.x,tg.y,190,dt,6)){const i=ground.indexOf(tg);if(i>=0){ground.splice(i,1);d.it=tg.t;sfx('pop')}}return}
   if(Math.hypot(P.x-d.x,P.y-d.y)>46)moveTo(d,P.x-P.fx*30,P.y-P.fy*20+10,P.moving?190:120,dt,8);else d.moving=false}
