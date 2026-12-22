@@ -208,8 +208,9 @@ const UNL=[
   {id:'smoker2',l:3,cost:1300,n:'Ahumador doble',ic:'x2',x:750,y:740,need:'lake'},
   {id:'waiter6',l:3,cost:1350,n:'Camarero 3',ic:'waiter',x:735,y:880,need:'lake'},
   {id:'cashierL',l:3,cost:1400,n:'Cajero del lago',ic:'cashier',x:620,y:880,need:'lake'},
-  {id:'belt3',l:3,cost:1450,n:'Cinta de ahumados',ic:'belt',x:686,y:820,need:'lake'},
+  {id:'belt3',l:3,cost:1450,n:'Cinta de ahumados',ic:'belt',x:755,y:830,need:'lake'},
   {id:'net',l:3,cost:1500,n:'Red de pesca',ic:'net',x:960,y:800,need:'lake'},
+  {id:'fisher2',l:3,cost:1560,n:'Pescador 2',ic:'fisher',x:900,y:880,need:'lake'},
   {id:'rifle',l:3,cost:1550,n:'Rifle',ic:'rifle',x:640,y:640},
   {id:'bison',l:3,cost:1600,n:'Bisontes',ic:'bison',x:380,y:610},
   {id:'banker',l:3,cost:1650,n:'Banquero',ic:'banker',x:465,y:1332},
@@ -224,6 +225,7 @@ const UNL=[
   {id:'courier',l:4,cost:2100,n:'Repartidor',ic:'courier',x:800,y:1050,need:'dock'},
   {id:'sled2',l:4,cost:2200,n:'Moto de nieve',ic:'sled2',x:520,y:520,need:'sled'},
   {id:'mammoth',l:4,cost:2300,n:'Mamuts',ic:'mammoth',x:380,y:610},
+  {id:'cart2',l:4,cost:2350,n:'Carretilla de pescado',ic:'cart',x:960,y:480,need:'lake'},
   {id:'carp',l:4,cost:2400,n:'Carpintería',ic:'chairs',x:390,y:740},
   {id:'farm',l:5,cost:1500,n:'Granja de invierno',ic:'egg',x:200,y:1250},
   {id:'farmer',l:5,cost:1600,n:'Granjero',ic:'farmer',x:390,y:1600,need:'farm'},
@@ -236,6 +238,7 @@ const UNL=[
   {id:'bag3',l:5,cost:2300,n:'Mochila +8',ic:'bag',x:560,y:880},
   {id:'meatbelt',l:5,cost:2400,n:'Cinta del depósito de carne',ic:'belt',x:300,y:450,need:'sled'},
   {id:'logbelt',l:5,cost:2500,n:'Cinta del depósito de troncos',ic:'belt',x:120,y:330,need:'cart'},
+  {id:'fishbelt',l:5,cost:2550,n:'Cinta del depósito de pescado',ic:'belt',x:830,y:430,need:'cart2'},
   {id:'mlv2',l:5,cost:2600,n:'Máquinas nivel 2',ic:'gear',x:300,y:500},
   {id:'logtruck',l:5,cost:2700,n:'Camión maderero',ic:'cart2',x:120,y:960,need:'cart'},
   {id:'bankbike',l:5,cost:2800,n:'Banquero en moto',ic:'bankbike',x:465,y:1332,need:'banker'},
@@ -320,7 +323,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]},waiter5:{cap:6,home:[-40,1080]},waiter6:{cap:6,home:[720,860]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},fisher2:{cap:4,home:[900,940]},cart2:{cap:1,home:[940,470],res:['fish']},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-200,860]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]},waiter5:{cap:6,home:[-40,1080]},waiter6:{cap:6,home:[720,860]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -335,7 +338,7 @@ const built=o=>!o.req||!!U[o.req];
 const bagCap=()=>8+(U.bag1?4:0)+(U.bag2?4:0)+(U.bag3?8:0)+(U.bag4?8:0)+(U.bag5?16:0)+(U.bag6?16:0);
 const hTier=k=>k==='trader'?3:k==='farmer'?1:k==='banker'?2:k==='sled'?(U.sled3?3:U.sled2?2:1):k==='cart'?(U.cranetruck?3:U.logtruck?2:1):1;
 const capOf=car=>car===P?bagCap():car.r==='trader'?(U.trader2?64:32):car.r==='sled'||car.r==='cart'?24*2**(hTier(car.r)-1):car.r==='farmer'&&U.milkcart?bagCap()*2:car.cap>0?bagCap():0;
-const DEPOT={meat:{x:380,y:390,lab:'Depósito de carne',need:'sled',belt:'meatbelt',stock:0,bt:0,to:[0]},log:{x:200,y:372,lab:'Depósito de troncos',need:'cart',belt:'logbelt',stock:0,bt:0,to:[2]}};
+const DEPOT={meat:{x:380,y:390,lab:'Depósito de carne',need:'sled',belt:'meatbelt',stock:0,bt:0,to:[0]},log:{x:200,y:372,lab:'Depósito de troncos',need:'cart',belt:'logbelt',stock:0,bt:0,to:[2]},fish:{x:900,y:420,lab:'Depósito de pescado',need:'cart2',belt:'fishbelt',stock:0,bt:0,to:[3]}};
 const depOn=d=>U[d.need]||U[d.belt];
 const weapon=()=>U.rifle?{r:190,rate:.5,dmg:3,gun:'rifle'}:U.bow?{r:135,rate:.38,dmg:1,gun:'bow'}:U.spear?{r:58,rate:.28,dmg:2}:{r:52,rate:.36,dmg:1};
 
@@ -726,7 +729,7 @@ function nearest(list,o){let b=null,bd=1e9;for(const s of list){if(!s.alive)cont
 const mkPath=p=>{const seg=[];let L=0;for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}return{p,seg,L}};
 const BELTS=[{id:'lift1',tr:[2],to:9,t:0,max:24,air:1,path:mkPath([[300,800],[20,120],[-176,120],[-176,150]])},{id:'lift2',tr:[7],to:9,sl:2,t:0,max:24,air:1,path:mkPath([[-110,1020],[-80,300],[-80,140],[-124,140],[-124,150]])},{id:'skibelt',tr:[9],c:5,t:0,path:mkPath([[-150,308],[-150,318],[72,318],[72,246]])},{id:'belt1',tr:[0],c:0,t:0},{id:'carp',tr:[2],to:4,t:0,max:12,path:mkPath([[324,796],[345,796],[345,680],[366,680]])},{id:'belt2',tr:[2],c:1,t:0},{id:'belt3',tr:[3],c:2,t:0},{id:'mineshop',tr:[7],c:4,t:0,path:mkPath([[-130,1038],[-130,1044]])},{id:'farm',tr:[5],c:3,t:0,path:mkPath([[318,1526],[300,1526],[300,1424],[152,1424],[152,1416]])},{id:'rails',tr:[6],to:7,t:0,path:mkPath([[-130,838],[-130,878]])}];
 BELTS.sort((a,b)=>(a.air?2:a.c!=null?0:1)-(b.air?2:b.c!=null?0:1));
-DEPOT.meat.paths=[mkPath([[380,412],[380,470],[520,470],[520,620],[545,620],[545,656]])];DEPOT.log.paths=[mkPath([[200,394],[200,650],[300,650],[300,656]])];
+DEPOT.meat.paths=[mkPath([[380,412],[380,470],[520,470],[520,620],[545,620],[545,656]])];DEPOT.log.paths=[mkPath([[200,394],[200,650],[300,650],[300,656]])];DEPOT.fish.paths=[mkPath([[900,442],[900,470],[790,470],[790,630],[700,630],[700,656]])];
 TR.forEach(t=>{const c=CO.find(c=>c.t===t.outT);if(!c)return;const p=[[t.x,t.outP.y+22],[t.x,874],[c.shelfP.x,874],[c.shelfP.x,c.shelfP.y-22]],seg=[];let L=0;
   for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(l);L+=l}t.path={p,seg,L}});
 let belted=[];
@@ -770,14 +773,15 @@ function drawLifts(g){
 function liftPylons(){const out=[];for(const b of BELTS){if(!b.air||!U[b.id])continue;const p=b.path.p;
   for(let i=0;i<p.length-2;i++){const a=p[i],z=p[i+1],n=Math.max(1,Math.round(Math.hypot(z[0]-a[0],z[1]-a[1])/170));for(let k=i?0:1;k<=n;k++)out.push({x:a[0]+(z[0]-a[0])*k/n,y:a[1]+(z[1]-a[1])*k/n})}}return out}
 function drawPylon(g,o){const x=o.x,y=o.y;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+2,9,3);g.fillStyle='#5d6672';g.fillRect(x-2.5,y-46,5,46);g.fillStyle='#3d444d';R(g,x-10,y-50,20,6,2);g.fill()}
-function drawHut(g,d){const x=d.x,y=d.y-36,meat=d===DEPOT.meat;
+function drawHut(g,d){const x=d.x,y=d.y-36,meat=d===DEPOT.meat,fk=d===DEPOT.fish?'fish':meat?'meat':'log';
   g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+16,36,7);
   g.fillStyle='#7a5132';R(g,x-28,y-14,56,28,3);g.fill();g.fillStyle='#8f6038';for(let k=0;k<4;k++)R(g,x-28,y-13+k*7,56,5,2.5),g.fill();
   g.fillStyle='#5a3a22';T(g,x-34,y-12,x,y-34,x+34,y-12);g.fillStyle='#f6f9fd';T(g,x-30,y-14,x,y-32,x+30,y-14);
   g.fillStyle='#3a2416';R(g,x-7,y-2,14,16,2);g.fill();
   if(meat){g.strokeStyle='#d9c7ae';g.lineWidth=2.5;g.beginPath();g.moveTo(x-8,y-26);g.lineTo(x-14,y-38);g.moveTo(x-11,y-32);g.lineTo(x-18,y-34);g.moveTo(x+8,y-26);g.lineTo(x+14,y-38);g.moveTo(x+11,y-32);g.lineTo(x+18,y-34);g.stroke()}
+  else if(fk==='fish'){g.strokeStyle='#d9c7ae';g.lineWidth=1.5;g.beginPath();g.moveTo(x+26,y+12);g.lineTo(x+26,y-22);g.lineTo(x+40,y-8);g.stroke()}
   else{for(let k=0;k<3;k++)icon(g,'log',x+30,y+8-k*6,.8)}
-  if(d.stock>0)for(let k=0;k<Math.min(6,Math.ceil(d.stock/12));k++)slab(g,meat?'meat':'log',x-36+k%2*10,y+12-Math.floor(k/2)*5)}
+  if(d.stock>0)for(let k=0;k<Math.min(6,Math.ceil(d.stock/12));k++)slab(g,fk,x-36+k%2*10,y+12-Math.floor(k/2)*5)}
 function drawSkiers(g){for(let i=0;i<4;i++){const ph=(now*.09+i/4)%1,y=-90+ph*170,x=30+i*45+Math.sin(ph*14+i)*38,dx=Math.cos(ph*14+i);
   g.save();g.translate(x,y);g.rotate(dx*.35);g.strokeStyle=['#3fa9f5','#e8433a','#ffd34d','#3dae5c'][i];g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-9,2);g.lineTo(9,2);g.moveTo(-9,-2);g.lineTo(9,-2);g.stroke();g.restore();
   person(g,{x,y,fx:dx,fy:1,walk:0,moving:false},CUST[i])}}
@@ -1491,21 +1495,22 @@ function frame(ts){
 
 /* ---------- guardado ---------- */
 const KEY='recreo.campamento';let lastSave=null;
-function ser(){return{v:1,mig:2,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
+function ser(){return{v:1,mig:3,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock,DEPOT.fish.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ser()))}catch(e){}}
 function migrateU(){const mg=(up,b)=>{if(U[up]&&!U[b]){U[b]=true;U[up]--;if(!U[up])delete U[up]}};
   mg('sawUp','saw2');mg('smokerUp','smoker2');mg('kitchenUp','kitchen2');mg('mineUp','forge2');mg('skiUp','ski2');
   if(U.mine)U.toolbelt=true;if(U.farm)U.tortbelt=true;
-  for(const id of ['saw2','smoker2','kitchen2','forge2','ski2','waiter6','cashierL','waiter5']){const u=UNL.find(x=>x.id===id);if(!U[id]&&UNL.some(o=>!o.rep&&o.l>u.l&&U[o.id]))U[id]=true}
+  for(const id of ['saw2','smoker2','kitchen2','forge2','ski2','waiter6','cashierL','waiter5','fisher2','cart2','fishbelt']){const u=UNL.find(x=>x.id===id);if(!U[id]&&UNL.some(o=>!o.rep&&o.l>u.l&&U[o.id]))U[id]=true}
   if(U.cashier2&&UNL.some(o=>!o.rep&&o.l>3&&U[o.id]))U.cashierL=true}
+function migrate3(){for(const id of ['fisher2','cart2','fishbelt']){const u=UNL.find(x=>x.id===id);if(!U[id]&&UNL.some(o=>!o.rep&&o.l>u.l+1&&U[o.id]))U[id]=true}}
 function apply(d){
   if(!d||d.v!==1)return false;
   resetWorld();
-  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
+  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();if(!(d.mig>=3))migrate3();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
   if(d.P){P.x=d.P.x||520;P.y=d.P.y||640;P.stack=(d.P.s||[]).filter(t=>ITEMS[t]).map(t=>({t,a:0}))}
   (d.tr||[]).forEach((a,i)=>{if(TR[i]){TR[i].in=a[0]|0;TR[i].out=a[1]|0;TR[i].in2=a[2]|0}});
   TR[0].in=Math.min(CAPP,TR[0].in+TR[1].in);TR[0].out=Math.min(CAPP,TR[0].out+TR[1].out);TR[1].in=TR[1].out=0;
-  (d.pr||[]).forEach((v,i)=>{if(PR[i])PR[i].stock=v|0});if(d.dep){DEPOT.meat.stock=d.dep[0]|0;DEPOT.log.stock=d.dep[1]|0}if(d.barra)for(const t of DISH)BARRA.st[t]=Math.min(30,d.barra[t]|0);SAFE.cash=+d.safe||0;if(d.fuel!=null)BONF.fuel=+d.fuel;
+  (d.pr||[]).forEach((v,i)=>{if(PR[i])PR[i].stock=v|0});if(d.dep){DEPOT.meat.stock=d.dep[0]|0;DEPOT.log.stock=d.dep[1]|0;DEPOT.fish.stock=d.dep[2]|0}if(d.barra)for(const t of DISH)BARRA.st[t]=Math.min(30,d.barra[t]|0);SAFE.cash=+d.safe||0;if(d.fuel!=null)BONF.fuel=+d.fuel;
   (d.tb||[]).forEach((a,i)=>{if(tables[i]){tables[i].cash=+a[0]||0;tables[i].dirty=!!a[1]}});if(d.ms&&d.ms.list)MS=d.ms;rate=+d.rate||0;
   (d.co||[]).forEach((a,i)=>{if(CO[i]){CO[i].stock=a[0]|0;CO[i].cash=+a[1]||0}});
   if(!walkable(P.x,P.y)){P.x=520;P.y=640}cam.x=P.x;cam.y=P.y;DOGO.x=P.x;DOGO.y=P.y;ensureWorkers();syncHerd();lastSave=d;return true;
