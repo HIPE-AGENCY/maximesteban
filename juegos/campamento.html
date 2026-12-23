@@ -783,12 +783,12 @@ function liftPylons(){const out=[];for(const b of BELTS){if(!b.air||!U[b.id])con
   for(let i=0;i<p.length-2;i++){const a=p[i],z=p[i+1],n=Math.max(1,Math.round(Math.hypot(z[0]-a[0],z[1]-a[1])/170));for(let k=i?0:1;k<=n;k++)out.push({x:a[0]+(z[0]-a[0])*k/n,y:a[1]+(z[1]-a[1])*k/n})}}return out}
 function drawPylon(g,o){const x=o.x,y=o.y;g.fillStyle='rgba(40,70,110,.2)';E(g,x,y+2,9,3);g.fillStyle='#5d6672';g.fillRect(x-2.5,y-46,5,46);g.fillStyle='#3d444d';R(g,x-10,y-50,20,6,2);g.fill()}
 function drawCaveRoof(g){const{x0,y0,x1,y1,m0,m1}=CAVE;g.save();g.globalAlpha=caveA;
-  const rr=()=>{g.beginPath();g.moveTo(x0-10,y1+6);g.lineTo(x0-10,y0+10);for(let x=x0;x<=x1+10;x+=25)g.lineTo(x,y0-26-Math.sin(x*.07)*14);g.lineTo(x1+12,m0-24);g.lineTo(x1-40,m0-24);g.lineTo(x1-40,y1+6);g.closePath()};
+  const rr=()=>{g.beginPath();g.moveTo(x0-10,y1+6);g.lineTo(x0-10,y0+10);for(let x=x0;x<=x1+10;x+=25)g.lineTo(x,y0-12-Math.sin(x*.07)*6);g.lineTo(x1+12,m0-24);g.lineTo(x1-40,m0-24);g.lineTo(x1-40,y1+6);g.closePath()};
   g.fillStyle='rgba(40,70,110,.25)';g.save();g.translate(0,8);rr();g.fill();g.restore();
   g.fillStyle='#8a8f96';rr();g.fill();
   const rs=mulberry(77);g.fillStyle='#9aa0a7';for(let i=0;i<70;i++)E(g,x0+rs()*(x1-x0),y0+rs()*(y1-y0),6+rs()*16,4+rs()*9);
   g.fillStyle='#737880';for(let i=0;i<45;i++)E(g,x0+rs()*(x1-x0),y0+20+rs()*(y1-y0-20),4+rs()*10,2+rs()*5);
-  g.fillStyle='#f6f9fd';for(let x=x0;x<=x1;x+=25)E(g,x+8,y0-22-Math.sin(x*.07)*14+8,16,7);
+  g.fillStyle='#f6f9fd';for(let x=x0;x<=x1;x+=25)E(g,x+8,y0-8-Math.sin(x*.07)*6+4,16,6);
   for(let i=0;i<5;i++){const px=x0+30+i*38,py=y0+120+(i%2)*90;g.fillStyle='#2f6b45';T(g,px-12,py+10,px,py-18,px+12,py+10);g.fillStyle='#f6f9fd';T(g,px-6,py-6,px,py-18,px+6,py-6)}
   g.font='700 15px Fredoka,system-ui,sans-serif';g.textAlign='center';g.fillStyle='rgba(20,42,72,.7)';R(g,(x0+x1)/2-34,y1-60,68,24,12);g.fill();g.fillStyle='#fff';g.fillText('Mina',(x0+x1)/2,y1-43);
   g.restore()}
@@ -873,8 +873,8 @@ const PR=[{id:'eggs',t:'egg',x:90,y:1590,req:'farm',rate:1.6,cap:40,lab:'Huevos'
   {id:'crab',t:'crab',x:1240,y:820,req:'port',cap:30,lab:'Cangrejos'},{id:'salmon',t:'salmon',x:1240,y:980,req:'port',cap:30,lab:'Salmón'}];
 const PENS=[{x:90,y:1480,kind:'coop',req:'farm',an:[]},{x:200,y:1480,kind:'goats',req:'farm',an:[]}];
 PR[0].path=mkPath([[112,1590],[130,1562],[278,1562],[278,1410],[292,1410]]);PR[1].path=mkPath([[222,1590],[402,1590],[402,1410],[388,1410]]);
-const ROCKPOS=[[-220,380,'iron'],[-170,430,'iron'],[-220,500,'iron'],[-170,560,'iron'],[-220,620,'iron'],[-120,380,'coal'],[-90,450,'coal'],[-120,520,'coal'],[-90,590,'coal'],[-120,650,'coal']];
-const CAVE={x0:-255,y0:335,x1:-55,y1:890,m0:808,m1:884};
+const ROCKPOS=[[-220,395,'iron'],[-170,440,'iron'],[-220,500,'iron'],[-170,560,'iron'],[-220,620,'iron'],[-120,395,'coal'],[-90,450,'coal'],[-120,520,'coal'],[-90,590,'coal'],[-120,650,'coal']];
+const CAVE={x0:-255,y0:352,x1:-55,y1:890,m0:808,m1:884};
 const inCave=(x,y)=>x>CAVE.x0&&x<CAVE.x1&&y>CAVE.y0&&y<CAVE.y1;let caveA=1;
 const TBLPOS=[[690,1420],[790,1420],[890,1420],[690,1540],[790,1540],[890,1540]];
 const BARRA={x:650,y:1610,st:{}},SAFE={x:465,y:1332,cash:0,billT:0,auto:30},BONF={x:880,y:1262,fuel:40},SELL={x:555,y:1332},TOWER2={x:120,y:500};
