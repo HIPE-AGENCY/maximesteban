@@ -447,7 +447,7 @@ function Supa(C){
   async callStatus(id,status){const p={status};if(status==='ended')p.ended_at=new Date().toISOString();ok(await sb.from('nido_calls').update(p).eq('id',id).neq('status','ended'))},
   async endCall(id,chatId,kind,dur){const r=ok(await sb.from('nido_calls').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id).neq('status','ended').select());const row=(r&&r[0])||ok(await sb.from('nido_calls').select('started_by').eq('id',id).maybeSingle());const by=row&&row.started_by;
    if((r&&r.length)||(by===me.id&&!dur))await sb.from('nido_messages').insert({chat_id:chatId,sender:me.id,kind:'call',meta:{callId:id,kind,dur,missed:!dur,by}})},
-  async callIce(){return call('nido-admin',{action:'turn'})},
+  async callIce(o){return call('nido-admin',Object.assign({action:'turn'},o||{}))},
   async pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return'unsupported';if(Notification.permission==='denied')return'denied';const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();return s&&Notification.permission==='granted'?'on':'off'},
   async enablePush(){const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('denied');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(new Error('la app no está lista; ciérrala del todo y vuelve a abrirla')),8000))]);let s=await reg.pushManager.getSubscription();
    const b64=v=>{const p='='.repeat((4-v.length%4)%4),r=atob((v+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -832,8 +832,8 @@ function tones(kind){stopTones();let ac;try{ac=new(window.AudioContext||window.w
  const play=()=>{if(kind==='ring'){[0,.18,.36].forEach(t=>{beep(784,t,.14);beep(1046,t,.14,.06)});[1.2,1.38,1.56].forEach(t=>{beep(784,t,.14);beep(1046,t,.14,.06)})}else{beep(440,0,1.1,.07);beep(480,0,1.1,.05)}try{navigator.vibrate&&kind==='ring'&&navigator.vibrate([400,200,400])}catch(e){}};
  play();const iv=setInterval(play,kind==='ring'?3200:4000);CALL.ring={ac,iv}}
 function stopTones(){if(CALL.ring){clearInterval(CALL.ring.iv);try{CALL.ring.ac.close()}catch(e){}CALL.ring=null}}
-async function iceServers(){if(CALL.ice&&CALL.ice.exp>Date.now())return CALL.ice.list;let list=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
- try{const j=await store.callIce();if(j&&j.iceServers&&j.iceServers.length)list=j.iceServers}catch(e){}CALL.ice={list,exp:Date.now()+6*3600e3};return list}
+async function iceServers(o){let list=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
+ try{const j=await store.callIce({room:o.room,video:!!o.video});if(j&&j.iceServers&&j.iceServers.length)list=j.iceServers}catch(e){}return list}
 /* ---------- pantalla de llamada ---------- */
 function callUI(c){let el=document.getElementById('callui');if(!el){el=document.createElement('div');el.id='callui';document.body.appendChild(el)}
  const chat=st.chats.find(x=>x.id===c.chatId);const title=c.title||(chat?chatTitle(chat):'Llamada');
@@ -864,7 +864,7 @@ async function joinCall(o){const c=CALL.cur={...o,peers:new Map(),micOn:true,cam
  try{c.local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:o.video?{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}}:false})}
  catch(e){stopTones();toast(o.video?'Necesito permiso para la cámara y el micrófono':'Necesito permiso para el micrófono');await leaveCall(true);return}
  if(o.video){const lv=document.getElementById('culocal');if(lv){lv.srcObject=c.local;lv.play().catch(()=>{})}}
- const ice=await iceServers();c.ice=ice;
+ const ice=await iceServers(o);c.ice=ice;
  const ch=c.ch=store.sb.channel(o.room,{config:{broadcast:{self:false},presence:{key:store.me().id}}});
  const send=(to,p)=>ch.send({type:'broadcast',event:'sig',payload:Object.assign({from:store.me().id,to},p)});c.send=send;
  ch.on('broadcast',{event:'sig'},({payload:p})=>{if(!p||(p.to&&p.to!==store.me().id)||p.from===store.me().id)return;onSignal(p)});
