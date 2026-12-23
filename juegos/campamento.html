@@ -252,6 +252,8 @@ const UNL=[
   {id:'rails',l:6,cost:3600,n:'Vagonetas',ic:'rail',x:-110,y:808,need:'mine'},
   {id:'pick',l:6,cost:3700,n:'Pico',ic:'pick',x:-170,y:690,need:'mine'},
   {id:'miner2',l:6,cost:3800,n:'Minero 2',ic:'miner',x:-120,y:740,need:'mine'},
+  {id:'miner3',l:6,cost:3900,n:'Minero 3',ic:'miner',x:-220,y:560,need:'mine'},
+  {id:'cart3',l:6,cost:4100,n:'Vagoneta de mineral',ic:'cart',x:-100,y:790,need:'mine'},
   {id:'drill',l:6,cost:4000,n:'Taladro',ic:'drill',x:-90,y:690,need:'mine'},
   {id:'autobank',l:6,cost:4200,n:'Ingreso automático',ic:'safe',x:465,y:1332,need:'banker'},
   {id:'milkcart',l:6,cost:4400,n:'Carro de granja',ic:'cart',x:395,y:1330,need:'farm'},
@@ -295,7 +297,7 @@ const UNL=[
   {id:'skibelt',l:11,cost:56000,n:'Cinta de esquís',ic:'belt',x:-40,y:280,need:'ski'},
   {id:'hunter4',l:12,cost:70000,n:'Cazador 4',ic:'hunter',x:330,y:600},
   {id:'lumber3',l:12,cost:75000,n:'Leñador 3',ic:'lumber',x:130,y:1180,need:'forest'},
-  {id:'miner3',l:12,cost:80000,n:'Minero 3',ic:'miner',x:-220,y:560,need:'mine'},
+  {id:'miner4',l:12,cost:80000,n:'Minero 4',ic:'miner',x:-220,y:440,need:'mine'},
   {id:'bag6',l:12,cost:90000,n:'Mochila +16',ic:'bag',x:560,y:880},
   {id:'gondola',l:12,cost:110000,n:'Telecabina',ic:'rail',x:-220,y:170,need:'ski'},
   {id:'mlv4',l:12,cost:120000,n:'Máquinas nivel 4',ic:'gear',x:300,y:500,need:'mlv3'},
@@ -323,7 +325,7 @@ const TOWER={x:640,y:520};
 const SP={hare:{hp:1,drop:1,s:.62,v:30,rs:3,c:'#d9c7ae',b:'#f4ece0'},deer:{hp:3,drop:2,s:1,v:16,rs:6,c:'#bd7f48',b:'#ebcda3'},
   moose:{hp:6,drop:4,s:1.35,v:13,rs:9,c:'#6e4a2e',b:'#9c7650'},bison:{hp:10,drop:7,s:1.6,v:11,rs:12,c:'#5a3b26',b:'#7d5638'},
   mammoth:{hp:18,drop:12,s:2.1,v:9,rs:16,c:'#7a5a44',b:'#9a7a60'},goat:{hp:1,drop:0,s:.7,v:10,rs:1,c:'#eef1f4',b:'#d9dde2'}};
-const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},fisher2:{cap:4,home:[900,940]},cart2:{cap:1,home:[940,470],res:['fish']},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-150,820]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]},waiter5:{cap:6,home:[-40,1080]},waiter6:{cap:6,home:[720,860]}};
+const WK={hunter:{cap:4,home:[520,600]},hunter2:{cap:4,home:[470,580]},hunter3:{cap:4,home:[420,580]},lumber2:{cap:4,home:[150,860]},waiter2:{cap:6,home:[360,860]},lumber:{cap:4,home:[200,800]},fisher:{cap:4,home:[880,820]},fisher2:{cap:4,home:[900,940]},cart2:{cap:1,home:[940,470],res:['fish']},waiter:{cap:6,home:[560,860]},waiter3:{cap:6,home:[300,1360]},farmer:{cap:6,home:[260,1560]},miner:{cap:6,home:[-150,640]},miner2:{cap:6,home:[-150,820]},roomwaiter:{cap:4,home:[680,1580]},dishwasher:{cap:0,home:[900,1580]},stoker:{cap:6,home:[880,1240]},sailor:{cap:6,home:[1200,1000]},banker:{cap:0,home:[465,1300]},courier:{cap:6,home:[820,1060]},trader:{cap:1,home:[600,1240]},fishboat:{cap:6,home:[900,700]},sled:{cap:1,home:[430,420],res:['meat']},cart:{cap:1,home:[230,420],res:['log']},courier2:{cap:6,home:[1100,1090]},courier3:{cap:6,home:[420,1800]},hunter4:{cap:4,home:[370,580]},lumber3:{cap:4,home:[100,1150]},miner4:{cap:6,home:[-200,460]},cart3:{cap:1,home:[-140,800],res:['iron','coal']},miner3:{cap:6,home:[-200,600]},waiter4:{cap:6,home:[-40,260]},waiter5:{cap:6,home:[-40,1080]},waiter6:{cap:6,home:[720,860]}};
 
 /* ---------- estado ---------- */
 let now=0,money=0,pend=0,shown=0,U={},paid={},settle=1,mute=false,moved=false;
@@ -346,7 +348,7 @@ function addAnimal(sp){const S=SP[sp];deer.push({kind:'deer',sp,x:rnd(450,740),y
 function syncHerd(){const want={hare:3,deer:5,moose:U.moose?2:0,bison:U.bison?2:0,mammoth:U.mammoth?1:0};for(const k in want){let n=deer.filter(d=>d.sp===k).length;while(n++<want[k])addAnimal(k)}}
 function initSources(){
   deer=[];syncHerd();
-  trees=TREEPOS.map(([x,y])=>({kind:'tree',x,y,hp:4,max:4,alive:true,rt:0,grow:1,flash:0,drop:3,dropT:'log',respawn:6}));
+  trees=TREEPOS.map(([x,y])=>({kind:'tree',x,y,hp:4,max:4,alive:true,rt:0,grow:1,flash:0,drop:3,dropT:'log',respawn:4}));
   holes=HOLEPOS.map(([x,y])=>({x,y,p:0,on:false}));
 }
 function resetWorld(){
@@ -886,7 +888,7 @@ const ML=()=>U.mlv4?3:U.mlv3?2.2:U.mlv2?1.5:1,tablesOn=()=>U.tables2?6:3,frozen=
 function earn(v){money+=v;earned+=v}
 function walkable(x,y){if(U.mine){const W=14,inO=x>CAVE.x0-W&&x<CAVE.x1+W&&y>CAVE.y0-W&&y<CAVE.y1+W,inI=x>CAVE.x0+W&&x<CAVE.x1-W&&y>CAVE.y0+W&&y<CAVE.y1-W;if(inO&&!inI&&!(x>CAVE.x1-W-2&&y>CAVE.m0&&y<CAVE.m1))return false}if(x>=250&&x<=770&&y>=300&&y<=1300)return true;if(x>=420&&x<=600&&y>=1300&&y<=1470)return true;for(const z of ZONES)if(U[z.id]){const r=z.r;if(x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])return true}return false}
 function resetStages(){
-  rocks=ROCKPOS.map(([x,y,ore])=>({kind:'rock',ore,x,y,hp:5,max:5,alive:true,rt:0,grow:1,flash:0,drop:3,dropT:ore,respawn:7}));
+  rocks=ROCKPOS.map(([x,y,ore])=>({kind:'rock',ore,x,y,hp:5,max:5,alive:true,rt:0,grow:1,flash:0,drop:4,dropT:ore,respawn:4}));
   tables=TBLPOS.map(([x,y],i)=>({x,y,i,guest:null,dirty:false,cash:0,cl:0,billT:0}));guests=[];guestT=3;
   BARRA.st={};SAFE.cash=0;DEPOT.meat.stock=0;DEPOT.log.stock=0;BONF.fuel=40;storm=false;stormT=60;frozenWarn=false;wolfT=40;night=0;boat.x=1620;boat.st='away';boat.t=6;
   PR.forEach(p=>{p.stock=0;p.acc=0});PENS.forEach(p=>{p.an=[];for(let i=0;i<5;i++)p.an.push({x:p.x+rnd(-30,30),y:p.y+rnd(-18,24),tx:p.x,ty:p.y,dir:1,t:0})});
@@ -897,7 +899,7 @@ function newMissions(day){const l=curLevel(),nx=visTiles()[0],rew=Math.round(Mat
   MS={day,list:[{k:'sell',goal:60+l*10,prog:0,rew,cl:false},{k:'kill',goal:30+l*3,prog:0,rew,cl:false},{k:'order',goal:3,prog:0,rew:rew*2,cl:false}]}}
 const mname=m=>m.k==='sell'?'Vende '+m.goal+' productos en los mostradores':m.k==='kill'?'Caza '+m.goal+' animales':'Entrega '+m.goal+' pedidos grandes';
 function trFor(raw){let best=null,slot=0,bc=1e9;for(const t of TR){if(!built(t))continue;if(t.inT===raw&&t.in<bc){best=t;slot=1;bc=t.in}if(t.in2T===raw&&t.in2<bc){best=t;slot=2;bc=t.in2}}return best?{t:best,slot}:null}
-const haulOn=t=>t==='meat'?U.sled:t==='log'?U.cart:t==='fish'?U.cart2:false;
+const haulOn=t=>t==='meat'?U.sled:t==='log'?U.cart:t==='fish'?U.cart2:t==='iron'||t==='coal'?U.cart3:false;
 const groundN=t=>{let n=0;for(const it of ground)if(it.t===t)n++;return n};
 const resFull=t=>{if(haulOn(t)&&groundN(t)>=60)return true;const d=DEPOT[t];if(d&&depOn(d))return d.stock>=76;return TR.filter(x=>built(x)&&x.inT===t).every(x=>x.in>=CAPP-2)};
 const starving=w=>w.stack.length>=Math.max(4,Math.ceil(capOf(w)*.75))&&w.stack.some(i=>{if(DEPOT[i.t]&&depOn(DEPOT[i.t]))return false;const f=trFor(i.t);return f&&(f.slot===2?f.t.in2:f.t.in)===0});
@@ -913,12 +915,12 @@ function chopNear(w,list,dt,dmg){if(!w.tgt||!w.tgt.alive)w.tgt=nearest(list,w);i
 function roleExtra(w,dt,hw){
   const r=w.r,home=()=>moveTo(w,hw[0],hw[1],70,dt);
   if((r==='courier'||r==='roomwaiter')&&w.mode==='haul'){idleHaul(w,dt);return true}
-  if(r==='sled'||r==='cart'){const res=WK[w.k].res,dp=DEPOT[res[0]],sp=75+45*hTier(r),belt=U[dp.belt];
+  if(r==='sled'||r==='cart'){const res=WK[w.k].res,dp=DEPOT[res[0]],sp=75+45*hTier(r),belt=dp&&U[dp.belt];
     if(w.mode!=='deliver'){
       if(w.stack.length>=capOf(w)){w.mode='deliver';return true}
       let gi=null,gd=1e9;for(const it of ground)if(res.includes(it.t)){const q=Math.hypot(it.x-w.x,it.y-w.y);if(q<gd){gd=q;gi=it}}
       if(gi){if(moveTo(w,gi.x,gi.y,sp,dt,4))for(const t of res)pickGround(w,t);return true}
-      if(!belt&&dp.stock>0){if(moveTo(w,dp.x,dp.y,sp,dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;if(addItem(w,res[0],dp.x,dp.y))dp.stock--}}if(!dp.stock&&w.stack.length)w.mode='deliver';return true}
+      if(!belt&&dp&&dp.stock>0){if(moveTo(w,dp.x,dp.y,sp,dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;if(addItem(w,res[0],dp.x,dp.y))dp.stock--}}if(!dp.stock&&w.stack.length)w.mode='deliver';return true}
       if(w.stack.length)w.mode='deliver';else home();return true}
     const it=w.stack[w.stack.length-1];if(!it){w.mode='gather';return true}
     if(belt){if(moveTo(w,dp.x,dp.y,sp,dt,8)){w.t-=dt;if(w.t<=0){w.t=.05;if(dp.stock<80&&removeTo(w,it.t,dp))dp.stock++}}return true}
@@ -933,7 +935,8 @@ function roleExtra(w,dt,hw){
       if(moveTo(w,p.x,p.y,80,dt,8)){w.t-=dt;if(w.t<=0){w.t=.1;if(p.stock>0&&addItem(w,p.t,p.x,p.y)){p.stock--;if(w.stack.length>=capOf(w))w.mode='deliver'}else w.mode='deliver'}}}
     else deliverAny(w,dt);return true}
   if(r==='miner'){
-    if(w.mode==='gather'){pickGround(w,'iron');pickGround(w,'coal');if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';w.tgt=null;return true}
+    if(U.cart3){if(w.stack.length){for(const it of w.stack)ground.push({t:it.t,x:w.x+rnd(-14,14),y:w.y+rnd(4,14)});w.stack.length=0}w.mode='gather';if(groundN('iron')+groundN('coal')>=70){home();return true}}
+    if(w.mode==='gather'){if(!U.cart3){pickGround(w,'iron');pickGround(w,'coal')}if(w.stack.length>=capOf(w)||starving(w)){w.mode='deliver';w.tgt=null;return true}
       const f=TR[6],want=f.in+w.stack.filter(i=>i.t==='iron').length<=f.in2+w.stack.filter(i=>i.t==='coal').length?'iron':'coal';if(!w.tgt||!w.tgt.alive||w.tgt.ore!==want)w.tgt=nearest(rocks.filter(x=>x.ore===want),w)||nearest(rocks,w);
       if(!chopNear(w,rocks,dt,U.drill?3:U.pick?2:1)){if(w.stack.length)w.mode='deliver';else home()}}
     else deliverAny(w,dt);return true}
@@ -1530,7 +1533,7 @@ function frame(ts){
 
 /* ---------- guardado ---------- */
 const KEY='recreo.campamento';let lastSave=null;
-function ser(){return{v:1,mig:3,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock,DEPOT.fish.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
+function ser(){return{v:1,mig:4,zoom,ts:Date.now(),rate,ms:MS,money:money+pend,U,paid,settle,mute,moved,P:{x:P.x,y:P.y,s:P.stack.map(i=>i.t)},tr:TR.map(t=>[t.in+belted.filter(x=>x.tt===t).length,t.out,t.in2]),pr:PR.map(p=>p.stock),dep:[DEPOT.meat.stock,DEPOT.log.stock,DEPOT.fish.stock],barra:BARRA.st,safe:SAFE.cash,fuel:BONF.fuel,tb:tables.map(t=>[t.cash,t.dirty?1:0]),co:CO.map(c=>[c.stock+belted.filter(x=>x.c===c).length,c.cash])}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ser()))}catch(e){}}
 function migrateU(){const mg=(up,b)=>{if(U[up]&&!U[b]){U[b]=true;U[up]--;if(!U[up])delete U[up]}};
   mg('sawUp','saw2');mg('smokerUp','smoker2');mg('kitchenUp','kitchen2');mg('mineUp','forge2');mg('skiUp','ski2');
@@ -1541,7 +1544,7 @@ function migrate3(){for(const id of ['fisher2','cart2','fishbelt']){const u=UNL.
 function apply(d){
   if(!d||d.v!==1)return false;
   resetWorld();
-  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();if(!(d.mig>=3))migrate3();fixLower();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
+  money=+d.money||0;shown=money;if(d.zoom)zoom=clamp(+d.zoom,.35,1.6);U=d.U||{};paid=d.paid||{};if(!(d.mig>=2))migrateU();if(!(d.mig>=3))migrate3();if(!(d.mig>=4))for(const id of ['miner3','cart3']){if(!U[id]&&UNL.some(o=>!o.rep&&o.l>7&&U[o.id]))U[id]=true}fixLower();settle=d.settle||1;mute=!!d.mute;moved=!!d.moved;
   if(d.P){P.x=d.P.x||520;P.y=d.P.y||640;P.stack=(d.P.s||[]).filter(t=>ITEMS[t]).map(t=>({t,a:0}))}
   (d.tr||[]).forEach((a,i)=>{if(TR[i]){TR[i].in=a[0]|0;TR[i].out=a[1]|0;TR[i].in2=a[2]|0}});
   TR[0].in=Math.min(CAPP,TR[0].in+TR[1].in);TR[0].out=Math.min(CAPP,TR[0].out+TR[1].out);TR[1].in=TR[1].out=0;
