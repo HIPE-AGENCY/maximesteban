@@ -158,6 +158,7 @@ body.kb .composer{padding-bottom:8px}body.kb .tabs{display:none}
 .pthumb{position:relative;width:58px;height:58px;flex:none;border-radius:14px;overflow:hidden}.pthumb img{width:100%;height:100%;object-fit:cover}.pthumb .cal{position:absolute;right:2px;bottom:2px;transform:scale(.62);transform-origin:bottom right}
 .cal.gray{filter:grayscale(1)}.rsvp.mini{margin-top:8px}.rsvp.mini button{min-height:38px;padding:4px 6px}.pm-call{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:800;min-height:40px}
 .sheet.tall{max-height:94dvh}.pwho{display:flex;flex-wrap:wrap;gap:8px}.pwho span{display:flex;align-items:center;gap:6px;background:light-dark(#0000000a,#ffffff12);border-radius:999px;padding:3px 10px 3px 3px;font-weight:700;font-size:.9em}
+.ubar{position:relative;height:14px;border-radius:999px;background:light-dark(#0000000f,#ffffff1a);margin-top:10px;overflow:hidden}.ubar i{position:absolute;inset:0 auto 0 0;border-radius:999px}.ubar span{position:absolute;top:0;bottom:0;width:2px;background:var(--card);opacity:.8}
 .tk{display:inline-flex;vertical-align:-3px;margin-left:4px;color:var(--mut)}.tk .rd,.tk.rd{color:#1d9bf0;display:inline-flex}
 .rsec{display:flex;align-items:center;gap:8px;font-size:1em;margin:18px 0 6px}.rrow{display:flex;align-items:center;gap:12px;padding:6px 0}.rrow b{flex:1}.legend{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
 .bub.sending{opacity:.6}
@@ -461,6 +462,7 @@ function Supa(C){
   async endCall(id,chatId,kind,dur){const r=ok(await sb.from('nido_calls').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',id).neq('status','ended').select());const row=(r&&r[0])||ok(await sb.from('nido_calls').select('started_by').eq('id',id).maybeSingle());const by=row&&row.started_by;
    if((r&&r.length)||(by===me.id&&!dur))await sb.from('nido_messages').insert({chat_id:chatId,sender:me.id,kind:'call',meta:{callId:id,kind,dur,missed:!dur,by}})},
   async callIce(o){return call('nido-admin',Object.assign({action:'turn'},o||{}))},
+  async turnUsage(){return call('nido-admin',{action:'usage'})},
   async pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return'unsupported';if(Notification.permission==='denied')return'denied';const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();return s&&Notification.permission==='granted'?'on':'off'},
   async enablePush(){const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('denied');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(new Error('la app no está lista; ciérrala del todo y vuelve a abrirla')),8000))]);let s=await reg.pushManager.getSubscription();
    const b64=v=>{const p='='.repeat((4-v.length%4)%4),r=atob((v+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -519,7 +521,7 @@ async function boot(){
  store.subscribe(handlers);
  render();
  const h=new URLSearchParams(location.hash.slice(1));if(h.get('c'))openChat(h.get('c'));if(h.get('call'))openCallFromLink(h.get('call'));
- if(LIVE&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.call)openCallFromLink(e.data.call);else if(e.data&&e.data.chat)openChat(e.data.chat)})}
+ if(LIVE&&'serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.call)openCallFromLink(e.data.call);else if(e.data&&e.data.chat)openChat(e.data.chat);else if(e.data&&e.data.tab){st.tab=e.data.tab;closeSheet();SH.classList.remove('open');renderList()}})}
 }
 async function refreshMembers(){const ms=await store.members();ms.forEach(m=>st.members.set(m.id,m));cset('members',ms)}
 function gate(e){SH.style.display='none';const box=document.createElement('div');box.className='empty';box.style.cssText='position:fixed;inset:0;height:auto;overflow-y:auto';
@@ -553,14 +555,23 @@ async function renderList(){
  if(st.tab==='plans'){await renderPlans()}
  hydrate(L)}
 
+async function loadTurnUsage(){const box=$('#turnuse');if(!box)return;let u;try{u=await store.turnUsage()}catch(e){box.innerHTML='<p class="sm mut" style="margin:0">No se ha podido leer el consumo ahora.</p>';return}const b=$('#turnuse');if(!b)return;
+ if(!u.configured){b.innerHTML='<p style="margin:0">Las llamadas van sin el servidor de Cloudflare (no hay claves puestas), así que no gastan nada.</p>';return}
+ const p=Math.round(u.pct*10)/10,gb=x=>x<10?x.toFixed(1).replace('.',','):Math.round(x),col=p>=90?'#d93025':p>=80?'#e8710a':p>=50?'#f2b300':'#22A65A';
+ const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+u.month.slice(5,7)-1];
+ b.innerHTML=`<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><b style="font-size:1.5em">${gb(u.usedGB)} GB</b><span class="mut">de ${u.capGB} GB · ${String(p).replace('.',',')} %</span></div>
+ <div class="ubar"><i style="width:${Math.max(1.5,Math.min(100,p))}%;background:${col}"></i><span style="left:50%"></span><span style="left:80%"></span><span style="left:90%"></span></div>
+ <p class="sm" style="margin:8px 0 0">${p>=100?'<b>Tope alcanzado.</b> Hasta el 1 de mes las llamadas van sin el servidor de Cloudflare y pueden fallar con datos móviles.':`Consumo de ${M}. Se reinicia el día 1. Te avisaré al 50, 80 y 90 %.`}</p>
+ <p class="sm mut" style="margin:6px 0 0">${u.exact?'Dato real de Cloudflare.':`Estimación prudente (${u.joins} entrada${u.joins==1?'':'s'} a llamadas este mes): cuenta de más para no pasarnos.`}</p>`}
 async function renderMe(){const m=store.me();const ps=await store.pushState().catch(()=>'unsupported');
  L.innerHTML=`<div class="top"><h1>Yo</h1></div><div class="scroll"><div class="sect">
  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0"><button style="border:0;background:none;padding:0;position:relative" data-act="avatar" aria-label="Cambiar foto">${avatar(m,112)}<span class="badge" style="position:absolute;bottom:0;right:-6px">Cambiar</span></button><h2>${esc(m.name)}</h2></div>
  <h3>Tamaño de la letra</h3><div class="sizes">${[[17,'Normal'],[20,'Grande'],[23,'Muy grande']].map(([s,l])=>`<button data-fs="${s}" aria-pressed="${prefs.fs===s}" style="font-size:${s}px">${l}</button>`).join('')}</div>
  <h3>Mi nombre</h3><div class="cardx" style="display:flex;gap:8px"><input id="myname" value="${esc(m.name)}" style="flex:1;border:0;background:none;font-size:1em;font-weight:800" aria-label="Nombre"><button class="btn soft" data-act="saveName">Guardar</button></div>
+ ${m.is_admin?`<h3>Llamadas este mes</h3><div class="cardx" id="turnuse"><p class="sm mut" style="margin:0">${store.demo?'En la app real verás aquí cuánto lleváis gastado del servidor de llamadas.':'Cargando consumo…'}</p></div>`:''}
  <h3>Avisos</h3><div class="cardx">${ps==='on'?`<p style="margin:0 0 10px"><b>Activados.</b> Te avisaremos de los mensajes nuevos.</p><button class="btn ghost" data-act="testPush">Enviar aviso de prueba</button> <button class="btn ghost" data-act="redoPush" style="margin-top:8px">Volver a registrar</button>`:ps==='denied'?'<p style="margin:0">Los avisos están bloqueados. Actívalos en los Ajustes del teléfono → Nido → Notificaciones.</p>':ps==='unsupported'&&!store.demo?(/iPhone|iPad/.test(navigator.userAgent)?'<p style="margin:0"><b>En iPhone los avisos solo funcionan con Nido instalado.</b> Pulsa Compartir → "Añadir a pantalla de inicio" y abre Nido desde el icono.</p>':'<p style="margin:0">Este navegador no permite avisos. Prueba con Chrome, Edge o Safari actualizados.</p>'):store.demo?'<p style="margin:0">En la app real te avisará de cada mensaje nuevo, aunque la tengas cerrada.</p>':`<p style="margin:0 0 10px">Recibe un aviso cuando alguien te escriba.</p><button class="btn" data-act="enablePush">${IC.bell}Activar avisos</button>${/iPhone|iPad/.test(navigator.userAgent)&&!(navigator.standalone)?'<p class="sm mut">En iPhone, primero instala Nido: Compartir → "Añadir a pantalla de inicio", y ábrelo desde el icono.</p>':''}`}</div>
  <h3>Cómo se usa</h3><div class="cardx sm"><p style="margin:.2em 0">· Para escribir, entra en un chat y escribe abajo.</p><p style="margin:.2em 0">· El <b>micrófono</b> graba un audio: púlsalo, habla y pulsa enviar.</p><p style="margin:.2em 0">· El <b>+</b> sirve para mandar fotos, encuestas y planes.</p><p style="margin:.2em 0">· Mantén pulsado un mensaje para poner un corazón o borrarlo.</p></div>
- <p style="text-align:center"><button class="btn ghost" data-act="logout" style="min-height:44px">Salir de Nido en este dispositivo</button></p></div></div>${tabsHTML()}`;hydrate(L)}
+ <p style="text-align:center"><button class="btn ghost" data-act="logout" style="min-height:44px">Salir de Nido en este dispositivo</button></p></div></div>${tabsHTML()}`;hydrate(L);if(m.is_admin&&!store.demo&&store.turnUsage)loadTurnUsage()}
 
 function renderEmpty(){if(matchMedia('(min-width:900px)').matches)D.innerHTML=`<div class="empty">${NEST}<h2>Elige una conversación</h2><p>Aquí verás los mensajes, fotos y planes de la familia.</p></div>`;else D.innerHTML=''}
 
@@ -985,8 +996,9 @@ function onCallRow(row,ev){if(!row)return;if(row.status==='ended'){if(CALL.activ
 async function openCallFromLink(id){try{const call=await store.getCall(id);if(!call)return;if(call.status==='ended'||call.status==='ringing'&&Date.now()-Date.parse(call.created_at)>3*60000||Date.now()-Date.parse(call.created_at)>4*3600e3){toast('Esa llamada ya ha terminado');openChat(call.chat_id);return}
  if(call.status==='active'){await joinCall({id:call.id,chatId:call.chat_id,video:call.kind==='video',caller:false,room:'nido-call-'+call.id});return}showIncoming(call)}catch(e){}}
 
-addEventListener('hashchange',()=>{if(/[#&]k=/.test(location.hash))location.reload();const cm=location.hash.match(/call=([\w-]+)/);if(cm)openCallFromLink(cm[1])});
-boot();setTimeout(()=>deliveredSoon(),3000);
+addEventListener('hashchange',()=>{if(/^#yo/.test(location.hash)){st.tab='me';closeSheet();SH.classList.remove('open');renderList()}if(/[#&]k=/.test(location.hash))location.reload();const cm=location.hash.match(/call=([\w-]+)/);if(cm)openCallFromLink(cm[1])});
+if(store.demo)window.__t={loadTurnUsage,get store(){return store}};
+boot().then(()=>{if(/^#yo/.test(location.hash)){st.tab='me';renderList()}});setTimeout(()=>deliveredSoon(),3000);
 }
 </script>
 </body>
